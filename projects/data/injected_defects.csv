@@ -1,0 +1,103 @@
+injection_id,row_number,customer_id,column,defect_type,original_value,injected_value,expected_findings,note
+INJ-001,95,CUST-00095,first_name,Missing value,Imani,,R01_missing_required_value@first_name,
+INJ-002,687,CUST-00687,first_name,Missing value,Samuel,,R01_missing_required_value@first_name,
+INJ-003,946,CUST-00946,last_name,Missing value,Dubois,,R01_missing_required_value@last_name,
+INJ-004,258,CUST-00258,email,Missing value,zainab.kamau258@example.com,,R01_missing_required_value@email,
+INJ-005,640,CUST-00640,email,Missing value,wanjiru.taylor640@example.com,,R01_missing_required_value@email,
+INJ-006,184,CUST-00184,email,Missing value,kenji.patel184@example.org,,R01_missing_required_value@email,
+INJ-007,257,CUST-00257,country,Missing value,Nigeria,,R01_missing_required_value@country,
+INJ-008,363,CUST-00363,city,Missing value,Austin,,R01_missing_required_value@city,
+INJ-009,193,CUST-00193,registration_date,Missing value,2026-04-23,,R01_missing_required_value@registration_date,
+INJ-010,581,CUST-00581,age,Missing value,73,,R01_missing_required_value@age,
+INJ-011,147,,customer_id,Missing value,CUST-00147,,R01_missing_identifier@customer_id,
+INJ-012,726,CUST-00726,phone,Missing phone on active account,+44 932225050,,R15_business_rule@phone,"Phone is optional, but active accounts must have one"
+INJ-013,61,CUST-00061,phone,Missing phone on active account,+254 702485687,,R15_business_rule@phone,"Phone is optional, but active accounts must have one"
+INJ-014,150,CUST-00150,phone,Missing phone on active account,+55 859318653,,R15_business_rule@phone,"Phone is optional, but active accounts must have one"
+INJ-015,908,CUST-00882,customer_id,Duplicate customer ID,CUST-00908,CUST-00882,R03_duplicate_identifier@customer_id,Same ID as row 882
+INJ-016,772,CUST-00087,customer_id,Duplicate customer ID,CUST-00772,CUST-00087,R03_duplicate_identifier@customer_id,Same ID as row 87
+INJ-017,765,CUST-00386,customer_id,Duplicate customer ID,CUST-00765,CUST-00386,R03_duplicate_identifier@customer_id,Same ID as row 386
+INJ-018,537,CUST-00191,customer_id,Duplicate customer ID,CUST-00537,CUST-00191,R03_duplicate_identifier@customer_id,Same ID as row 191
+INJ-019,694,CUST-00019,customer_id,Duplicate customer ID,CUST-00694,CUST-00019,R03_duplicate_identifier@customer_id,Same ID as row 19
+INJ-020,906,CUST-00906,email,Duplicate email address,esther.silva906@example.org,noah.mensah534@example.com,R04_duplicate_email@email,Same email as row 534
+INJ-021,171,CUST-00171,email,Duplicate email address,daniel.clarke171@example.net,fatima.okafor27@example.com,R04_duplicate_email@email,Same email as row 27
+INJ-022,873,CUST-00873,email,Duplicate email address,jonas.wilson873@example.org,samuel.garcia389@example.net,R04_duplicate_email@email,Same email as row 389
+INJ-023,110,CUST-00110,email,Duplicate email address,esther.otieno110@example.net,kofi.tanaka106@example.net,R04_duplicate_email@email,Same email as row 106
+INJ-024,166,CUST-00166,email,Duplicate email address,daniel.martin166@example.org,zainab.schmidt90@example.com,R04_duplicate_email@email,Same email as row 90
+INJ-025,77,CUST-00077,email,Invalid email format,grace.schmidt77@example.net,amina.okafor@,R05_invalid_email@email,
+INJ-026,942,CUST-00942,email,Invalid email format,grace.martin942@example.net,no-at-sign.example.com,R05_invalid_email@email,
+INJ-027,878,CUST-00878,email,Invalid email format,aisha.otieno878@example.net,james smith@example.com,R05_invalid_email@email,
+INJ-028,525,CUST-00525,email,Invalid email format,kofi.wilson525@example.com,@example.org,R05_invalid_email@email,
+INJ-029,621,CUST-00621,email,Invalid email format,zainab.silva621@example.org,kofi..mensah@example,R05_invalid_email@email,
+INJ-030,956,CUST-00956,email,Invalid email format,ravi.martin956@example.com,"priya@example,com",R05_invalid_email@email,
+INJ-031,269,CUST-00269,email,Invalid email format,yuki.martin269@example.net,grace@@example.net,R05_invalid_email@email,
+INJ-032,354,CUST-00354,email,Invalid email format,hana.rossi354@example.com,ravi.patel@.com,R05_invalid_email@email,
+INJ-033,453,CUST-00453,phone,Invalid phone number,+33 434527211,12345,R06_invalid_phone@phone,
+INJ-034,834,CUST-00834,phone,Invalid phone number,+49 567639133,+254 7123,R06_invalid_phone@phone,
+INJ-035,560,CUST-00560,phone,Invalid phone number,+49 631073594,phone number,R06_invalid_phone@phone,
+INJ-036,663,CUST-00663,phone,Invalid phone number,+44 318247501,+44-ABC-123456,R06_invalid_phone@phone,
+INJ-037,662,CUST-00662,phone,Invalid phone number,+1 359368502,+1 555 0100 2233 9988 7766,R06_invalid_phone@phone,
+INJ-038,72,CUST-00072,phone,Invalid phone number,+55 506695439,0712 345 678,R06_invalid_phone@phone,
+INJ-039,392,CUST-00392,phone,Invalid phone number,+44 182032454,++33 612345678,R06_invalid_phone@phone,
+INJ-040,381,CUST-00381,phone,Invalid phone number,+254 242255334,+91 98765x4321,R06_invalid_phone@phone,
+INJ-041,975,CUST-00975,age,Negative age,83,-1,R10_negative_value@age,
+INJ-042,261,CUST-00261,age,Negative age,83,-25,R10_negative_value@age,
+INJ-043,480,CUST-00480,age,Negative age,27,-3,R10_negative_value@age,
+INJ-044,341,CUST-00341,age,Negative age,23,-40,R10_negative_value@age,
+INJ-045,724,CUST-00724,age,Unrealistic age,67,150,R07_age_out_of_range@age,
+INJ-046,710,CUST-00710,age,Unrealistic age,50,212,R07_age_out_of_range@age,
+INJ-047,912,CUST-00912,age,Unrealistic age,18,7,R07_age_out_of_range@age,
+INJ-048,844,CUST-00844,age,Unrealistic age,36,16,R07_age_out_of_range@age,
+INJ-049,65,CUST-00065,registration_date,Incorrect date format,2019-10-04,15/03/2021,R08_invalid_date@registration_date,
+INJ-050,414,CUST-00414,registration_date,Incorrect date format,2023-03-11,03-15-2021,R08_invalid_date@registration_date,
+INJ-051,63,CUST-00063,registration_date,Incorrect date format,2018-04-05,2021/03/15,R08_invalid_date@registration_date,
+INJ-052,83,CUST-00083,registration_date,Incorrect date format,2019-11-05,"March 5, 2020",R08_invalid_date@registration_date,
+INJ-053,78,CUST-00078,registration_date,Incorrect date format,2023-12-31,2021-02-30,R08_invalid_date@registration_date,
+INJ-054,650,CUST-00650,registration_date,Incorrect date format,2024-03-28,2021-13-01,R08_invalid_date@registration_date,
+INJ-055,652,CUST-00652,registration_date,Incorrect date format,2022-11-30,20210315,R08_invalid_date@registration_date,
+INJ-056,762,CUST-00762,registration_date,Incorrect date format,2026-01-05,2020-06-31,R08_invalid_date@registration_date,
+INJ-057,415,CUST-00415,registration_date,Future registration date,2020-12-27,2027-01-15,R15_business_rule@registration_date,
+INJ-058,913,CUST-00913,registration_date,Future registration date,2020-03-15,2026-12-25,R15_business_rule@registration_date,
+INJ-059,447,CUST-00447,registration_date,Future registration date,2024-04-10,2030-05-01,R15_business_rule@registration_date,
+INJ-060,197,CUST-00197,country,Invalid country name,United Kingdom,Narnia,R09_invalid_category@country,
+INJ-061,266,CUST-00266,country,Invalid country name,India,Atlantis,R09_invalid_category@country,
+INJ-062,460,CUST-00460,country,Invalid country name,Brazil,Untied States,R09_invalid_category@country,
+INJ-063,516,CUST-00516,country,Invalid country name,United States,Kenia,R09_invalid_category@country,
+INJ-064,365,CUST-00365,country,Invalid country name,Germany,Mars,R09_invalid_category@country,
+INJ-065,879,CUST-00879,account_status,Invalid account status,Closed,Actve,R09_invalid_category@account_status,
+INJ-066,577,CUST-00577,account_status,Invalid account status,Active,Pending,R09_invalid_category@account_status,
+INJ-067,484,CUST-00484,account_status,Invalid account status,Closed,Deleted,R09_invalid_category@account_status,
+INJ-068,905,CUST-00905,account_status,Invalid account status,Active,Unknown,R09_invalid_category@account_status,
+INJ-069,585,CUST-00585,account_status,Invalid account status,Active,Banned,R09_invalid_category@account_status,
+INJ-070,644,CUST-00644,age,Incorrect data type,82,thirty-five,R11_invalid_data_type@age,
+INJ-071,196,CUST-00196,age,Incorrect data type,68,25.5,R11_invalid_data_type@age,
+INJ-072,234,CUST-00234,age,Incorrect data type,28,N/A,R11_invalid_data_type@age,
+INJ-073,212,CUST-00212,annual_income,Incorrect data type,50705.09,fifty thousand,R11_invalid_data_type@annual_income,
+INJ-074,378,CUST-00378,annual_income,Incorrect data type,130747.02,N/A,R11_invalid_data_type@annual_income,
+INJ-075,685,CUST-00685,annual_income,Incorrect data type,167346.70,"12,500.00",R11_invalid_data_type@annual_income,
+INJ-076,481,CUST-00481,first_name,Inconsistent capitalization,Priya,priya,R12_inconsistent_formatting@first_name,
+INJ-077,333,CUST-00333,first_name,Inconsistent capitalization,Fatima,FATIMA,R12_inconsistent_formatting@first_name,
+INJ-078,345,CUST-00345,last_name,Inconsistent capitalization,Dubois,DUBOIS,R12_inconsistent_formatting@last_name,
+INJ-079,256,CUST-00256,last_name,Inconsistent capitalization,Mensah,mensah,R12_inconsistent_formatting@last_name,
+INJ-080,864,CUST-00864,country,Inconsistent capitalization,France,france,R12_inconsistent_formatting@country,
+INJ-081,740,CUST-00740,account_status,Inconsistent capitalization,Inactive,inactive,R12_inconsistent_formatting@account_status,
+INJ-082,977,CUST-00977,account_status,Inconsistent capitalization,Active,ACTIVE,R12_inconsistent_formatting@account_status,
+INJ-083,735,CUST-00735,email,Inconsistent capitalization,felix.kamau735@example.com,FELIX.KAMAU735@EXAMPLE.COM,R12_inconsistent_formatting@email,
+INJ-084,320,CUST-00320,first_name,Leading/trailing whitespace,Zainab, Zainab,R12_inconsistent_formatting@first_name,
+INJ-085,94,CUST-00094,last_name,Leading/trailing whitespace,Dubois,Dubois ,R12_inconsistent_formatting@last_name,
+INJ-086,605,CUST-00605,email,Leading/trailing whitespace,arjun.mutua605@example.org, arjun.mutua605@example.org ,R12_inconsistent_formatting@email,
+INJ-087,36,CUST-00036,city,Leading/trailing whitespace,Vancouver,Vancouver ,R12_inconsistent_formatting@city,
+INJ-088,497,CUST-00497,account_status,Leading/trailing whitespace,Active, Active,R12_inconsistent_formatting@account_status,
+INJ-089,985,CUST-00985,country,Leading/trailing whitespace,Kenya,Kenya  ,R12_inconsistent_formatting@country,
+INJ-090,377,CUST-00377,first_name,Leading/trailing whitespace,Samuel,Samuel	,R12_inconsistent_formatting@first_name,
+INJ-091,552,CUST-00552,last_name,Leading/trailing whitespace,Clarke,  Clarke,R12_inconsistent_formatting@last_name,
+INJ-092,835,CUST-00835,annual_income,Invalid annual income,174515.77,-5000.00,R10_negative_value@annual_income,
+INJ-093,917,CUST-00917,annual_income,Invalid annual income,221978.43,-0.01,R10_negative_value@annual_income,
+INJ-094,854,CUST-00854,annual_income,Invalid annual income,205451.63,2500000.00,R13_value_out_of_range@annual_income,
+INJ-095,713,CUST-00713,annual_income,Invalid annual income,131366.93,99999999.99,R13_value_out_of_range@annual_income,
+INJ-096,318,CUST-00318,city,City does not belong to country,Kisumu,Paris,R14_referential_integrity@city,Country set to Kenya
+INJ-097,200,CUST-00200,city,City does not belong to country,Lagos,Nairobi,R14_referential_integrity@city,Country set to France
+INJ-098,165,CUST-00165,city,City does not belong to country,Vancouver,Toronto,R14_referential_integrity@city,Country set to Japan
+INJ-099,267,CUST-00267,city,City does not belong to country,New York,Lagos,R14_referential_integrity@city,Country set to Germany
+INJ-100,1001,CUST-00382,*,Duplicate record,,exact copy of row 382,R02_duplicate_record@*;R03_duplicate_identifier@customer_id;R04_duplicate_email@email,A full duplicate also repeats the ID and email
+INJ-101,1002,CUST-00410,*,Duplicate record,,exact copy of row 410,R02_duplicate_record@*;R03_duplicate_identifier@customer_id;R04_duplicate_email@email,A full duplicate also repeats the ID and email
+INJ-102,1003,CUST-00474,*,Duplicate record,,exact copy of row 474,R02_duplicate_record@*;R03_duplicate_identifier@customer_id;R04_duplicate_email@email,A full duplicate also repeats the ID and email
