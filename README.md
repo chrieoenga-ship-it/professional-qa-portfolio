@@ -2,7 +2,9 @@
 
 Personal portfolio website for **Chrie Papi**: Systems & Technical Operations · Data · AI/ML Testing.
 
-A static, dependency-free website (HTML, CSS, JavaScript), deployed with GitHub Pages.
+A static, dependency-free website (HTML, CSS, JavaScript), deployed with GitHub Pages at `/professional-qa-portfolio/`.
+
+Each page embeds the stylesheet and scripts, so the design can't break if an asset folder fails to upload. Upload steps: see [UPLOAD-INSTRUCTIONS.md](UPLOAD-INSTRUCTIONS.md).
 
 ## Structure
 
@@ -17,8 +19,8 @@ A static, dependency-free website (HTML, CSS, JavaScript), deployed with GitHub 
 │   ├── qa/                        Project 01: evidence images
 │   └── *.html                     Projects 02–06 (planned)
 ├── assets/
-│   ├── css/style.css              All styles (colours and fonts are variables at the top)
-│   ├── js/main.js                 Animations, filters, menu, contact links (PROFILE settings at the top)
+│   ├── css/style.css              Source of all styles (embedded in every page)
+│   ├── js/main.js                 Source of the scripts: animations, filters, menu, contact links (embedded in every page)
 │   ├── og-image.png               Social preview image (LinkedIn, etc.)
 │   └── Chrie_Papi_CV.pdf          Downloadable CV
 ├── .github/
@@ -48,8 +50,8 @@ python3 -m http.server 8000      # then open http://localhost:8000
 
 | What | Where |
 |---|---|
-| Colours and fonts | `assets/css/style.css` → `:root` variables |
-| Contact links (by hand) | `assets/js/main.js` → `PROFILE` at the top |
+| Colours and fonts | `assets/css/style.css` → `:root` variables. Pages embed a copy of this file, so make the same change in the `<style>` block of each page, or regenerate the pages |
+| Contact links (by hand) | `PROFILE` at the top of the embedded script in each page (and in `assets/js/main.js`). Normally the deploy workflow fills these in |
 | A project's status on its card | `index.html` (or the generator) → `status: planned` / `state done` |
 | Downloadable CV | Replace `assets/Chrie_Papi_CV.pdf`, keeping the same name |
 
