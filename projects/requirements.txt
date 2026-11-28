@@ -1,8 +1,0 @@
-# Runtime
-pandas>=2.2
-numpy>=1.26
-streamlit>=1.40
-plotly>=5.20
-# Testing
-pytest>=8.0
-pytest-html>=4.1

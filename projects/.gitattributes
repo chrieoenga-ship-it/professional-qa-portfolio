@@ -1,3 +1,0 @@
-# Normalise text files; keep the datasets in LF so they are identical on every platform
-* text=auto
-*.csv text eol=lf

@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Messy dataset to validated dashboard · Chrie Papi</title>
-<meta name="description" content="Turn an inconsistent public dataset into clean, validated data and a reporting dashboard in Excel and Google Sheets.">
+<title>Data validation dashboard · Chrie Papi</title>
+<meta name="description" content="A working data-quality tool in Python, SQL and Streamlit: 15 validation rules, a transparent quality score and 158 automated tests, checked against 102 injected defects.">
 <meta name="theme-color" content="#0A0A0B">
-<meta property="og:title" content="Messy dataset to validated dashboard · Chrie Papi">
-<meta property="og:description" content="Turn an inconsistent public dataset into clean, validated data and a reporting dashboard in Excel and Google Sheets.">
+<meta property="og:title" content="Data validation dashboard · Chrie Papi">
+<meta property="og:description" content="A working data-quality tool in Python, SQL and Streamlit: 15 validation rules, a transparent quality score and 158 automated tests, checked against 102 injected defects.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="../assets/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -385,6 +385,15 @@ details.more .scroll{padding:0 12px 10px}
 .cs-sec ul + .figs{margin-top:22px}
 
 </style>
+<style>
+/* page-specific: screenshots at natural size */
+.shots{display:grid;gap:16px;grid-template-columns:1fr}
+@media(min-width:900px){.shots.two{grid-template-columns:1fr 1fr}}
+.shots figure img{width:100%;height:auto;display:block;background:#0A0A0B;border-bottom:1px solid var(--line)}
+.flow{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:18px 0}
+.flow div{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--card)}
+.flow b{display:block;font-size:.95rem;margin-bottom:4px}.flow span{font-size:.85rem;opacity:.8}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -406,27 +415,144 @@ details.more .scroll{padding:0 12px 10px}
 <section class="cs-hero">
   <div class="wrap">
     <nav class="crumbs reveal" aria-label="Breadcrumb"><a href="../index.html">home</a><span>/</span><a href="../index.html#work">work</a><span>/</span><span>04</span></nav>
-    <h1 class="reveal d1">Messy dataset to validated dashboard</h1>
-    <p class="lede reveal d2">Turn an inconsistent public dataset into clean, validated data and a reporting dashboard in Excel and Google Sheets.</p>
+    <h1 class="reveal d1">Data validation dashboard</h1>
+    <p class="lede reveal d2">A working data-quality tool for customer records. It has a validation engine in Python and SQL, a quality score whose calculation is shown on screen, and an interactive Streamlit dashboard for exploring problems, validating your own CSV files and downloading reports. It's tested against 102 deliberately injected defects that it must find exactly.</p>
     <div class="cs-meta reveal d3">
       <div><small>project</small><b>04 of 07</b></div>
-      <div><small>area</small><b>Data analytics and management</b></div>
-      <div><small>status</small><b class="state">planned</b></div>
-      <div><small>main tools</small><b>Microsoft Excel, Google Sheets, XLOOKUP / INDEX-MATCH</b></div>
+      <div><small>area</small><b>Data quality assurance and testing</b></div>
+      <div><small>status</small><b class="state done">complete · 158/158 tests passed</b></div>
+      <div><small>main tools</small><b>Python, SQL, Streamlit, pytest</b></div>
     </div>
-    <div class="notice reveal d3"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg><span>This case study is currently a project plan. The results, screenshots and source code will be added once the work is complete. Nothing on this page is presented as finished.</span></div>
+    <div class="stats reveal d3">
+      <div><b>15</b><span>validation rules</span></div>
+      <div><b>102 / 102</b><span>injected defects found</span></div>
+      <div><b>158</b><span>automated tests passed</span></div>
+      <div><b>11 / 11</b><span>rules where SQL agrees with Python</span></div>
+    </div>
+    <div class="notice reveal d3"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg><span><b>About the data:</b> The datasets are synthetic, with fictional people and reserved example.com email domains. Every number on this page comes from running the code, and the screenshots are captures of the running dashboard.</span></div>
   </div>
 </section>
 <div class="wrap">
   <div class="cs-body">
-    <nav class="toc" aria-label="On this page"><a href="#overview">Overview</a><a href="#objectives">Objectives</a><a href="#approach">Approach</a><a href="#tools">Tools</a><a href="#deliverables">Deliverables</a><a href="#status">Status</a></nav>
+    <nav class="toc" aria-label="On this page"><a href="#overview">Overview</a><a href="#problem">Problem</a><a href="#objectives">Objectives</a><a href="#stack">Technology</a><a href="#method">Methodology</a><a href="#rules">Validation rules</a><a href="#defects">Defects</a><a href="#tests">Test results</a><a href="#screens">Screenshots</a><a href="#findings">Key findings</a><a href="#limits">Limitations</a><a href="#lessons">Lessons learned</a><a href="#repo">Repository</a></nav>
     <div>
-      <section class="cs-sec" id="overview"><span class="label">the problem</span><h2>Overview</h2><p>A team relies on a spreadsheet that has duplicate rows, inconsistent date and text formats, missing values and typing errors. Every report built on it is unreliable, and fixing it by hand each month wastes time.</p><p>The project will use a real, openly licensed public dataset, so the issues found and the cleaning steps are genuine and can be checked by anyone.</p></section>
-      <section class="cs-sec" id="objectives"><span class="label">goals</span><h2>Objectives</h2><ul><li>Measure the data quality problems before changing anything</li><li>Clean and standardise the data with documented, repeatable steps</li><li>Add validation rules so new bad data is caught at entry</li><li>Build a dashboard that answers clear business questions</li></ul></section>
-      <section class="cs-sec" id="approach"><span class="label">method</span><h2>Planned approach</h2><ul><li>Profile the raw data: counts, blanks, duplicates, invalid formats</li><li>Clean with formulas and tools, keeping the raw data untouched</li><li>Log every transformation in a cleaning record</li><li>Apply data validation rules and conditional formatting checks</li><li>Build pivot tables, charts and a one-page dashboard</li><li>Compare before and after quality measurements</li></ul></section>
-      <section class="cs-sec" id="tools"><span class="label">stack</span><h2>Tools</h2><div class="tags" style="display:flex;flex-wrap:wrap;gap:8px"><span class="tag">Microsoft Excel</span><span class="tag">Google Sheets</span><span class="tag">XLOOKUP / INDEX-MATCH</span><span class="tag">Pivot tables</span><span class="tag">Data validation</span></div></section>
-      <section class="cs-sec" id="deliverables"><span class="label">outputs</span><h2>Deliverables</h2><div class="deliv"><div><b>Data quality audit</b><span>Issues found, measured before cleaning</span></div><div><b>Cleaning log</b><span>Every step, reproducible</span></div><div><b>Clean dataset</b><span>Standardised and validated</span></div><div><b>Validation rules</b><span>Prevent new errors at entry</span></div><div><b>Dashboard</b><span>Key questions answered visually</span></div></div></section>
-      <section class="cs-sec" id="status"><span class="label">progress</span><h2>Status</h2><p>This project is planned and hasn't been carried out yet. Results, screenshots and source code will be added here once the work is complete. Nothing on this page is presented as finished.</p></section>
+      <section class="cs-sec" id="overview"><span class="label">at a glance</span><h2>Project overview</h2>
+        <p>The tool loads a customer CSV exactly as written and checks every value against 15 configurable rules. Each finding records the rule, record, column, invalid value, description, severity and status, and every finding becomes a defect with an expected result and a recommended correction. The same rules run again as SQL queries on a SQLite copy of the data, and the two sets of results are compared.</p>
+        <p>A Streamlit dashboard presents all of it. It shows KPIs, charts, a filterable defect log, a data explorer, CSV upload with clear error messages, and four downloadable reports.</p>
+      </section>
+      <section class="cs-sec" id="problem"><span class="label">the problem</span><h2>Problem statement</h2>
+        <p>Customer data arrives with missing fields, duplicate IDs and emails, malformed contact details, impossible ages and dates, unknown categories, wrong data types and messy formatting. Each of these breaks something downstream: a mailing, a merge, a report or a compliance check. A team needs to find the problems systematically, see how serious they are, and get a list it can act on.</p>
+        <p>Validation tools are also hard to test, because with real data nobody knows the full list of problems. This project builds that answer key in.</p>
+      </section>
+      <section class="cs-sec" id="objectives"><span class="label">goals</span><h2>Objectives</h2>
+        <ul>
+          <li>Validate records against clear, configurable rules with detailed, actionable findings</li>
+          <li>Implement the key rules in SQL too, and prove that both implementations agree</li>
+          <li>Produce a professional defect log, and a quality score whose method is fully visible</li>
+          <li>Build a usable dashboard, not static charts</li>
+          <li>Prove correctness with automated tests and a real browser session</li>
+        </ul>
+      </section>
+      <section class="cs-sec" id="stack"><span class="label">stack</span><h2>Technology stack</h2>
+        <div class="flow">
+          <div><b>Python, pandas, NumPy</b><span>validation engine, scoring, defect log</span></div>
+          <div><b>SQLite + SQL</b><span>raw TEXT schema, reference tables, 11 compared rule queries</span></div>
+          <div><b>Streamlit + Plotly</b><span>6-page interactive dashboard</span></div>
+          <div><b>pytest</b><span>158 tests, HTML and JUnit reports, Streamlit AppTest</span></div>
+          <div><b>Playwright (Chrome)</b><span>live browser checks of upload, download and search, plus screenshots</span></div>
+        </div>
+      </section>
+      <section class="cs-sec" id="method"><span class="label">method</span><h2>Testing methodology</h2>
+        <ul>
+          <li><b>Known-answer data:</b> a clean dataset of 1,000 records, and a defective copy with 102 controlled defects of 18 types. A manifest lists each defect and the exact findings it must trigger. The data comes from a fixed seed, so it never changes.</li>
+          <li><b>Exact matching:</b> the defective data must produce exactly the 108 expected findings, with no misses and no extras, and the clean data must produce none.</li>
+          <li><b>Two independent implementations:</b> 11 rules run in both Python and SQL and must flag the same records.</li>
+          <li><b>Unit tests:</b> boundary values (age 17, 18, 100 and 101; income 0, 1,000,000 and 1,000,000.01; leap days; the extract date ±1), valid and invalid inputs for every rule, and configurable thresholds.</li>
+          <li><b>Edge cases:</b> empty files, headers only, wrong file types, missing, extra or duplicate columns, BOM and Latin-1 encodings, malformed rows.</li>
+          <li><b>Application tests:</b> every dashboard page with both datasets in AppTest; upload, download and search in a real browser.</li>
+        </ul>
+      </section>
+      <section class="cs-sec" id="rules"><span class="label">what is checked</span><h2>Validation rules</h2>
+        <p class="small">Results for the defective sample (1,003 records). R01 has a Critical variant for a missing customer ID. All thresholds, formats, categories and severities are set in one JSON file.</p>
+        <div class="scroll"><table class="tbl">
+          <thead><tr><th>Rule</th><th>Category</th><th>Severity</th><th class="n">Findings</th><th>Status</th></tr></thead>
+          <tbody><tr><td>R01_missing_required_value</td><td>Completeness</td><td>High</td><td class="n">10</td><td>FAIL</td></tr><tr><td>R01_missing_identifier</td><td>Completeness</td><td>Critical</td><td class="n">1</td><td>FAIL</td></tr><tr><td>R02_duplicate_record</td><td>Uniqueness</td><td>Medium</td><td class="n">3</td><td>FAIL</td></tr><tr><td>R03_duplicate_identifier</td><td>Uniqueness</td><td>Critical</td><td class="n">8</td><td>FAIL</td></tr><tr><td>R04_duplicate_email</td><td>Uniqueness</td><td>High</td><td class="n">8</td><td>FAIL</td></tr><tr><td>R05_invalid_email</td><td>Validity</td><td>High</td><td class="n">8</td><td>FAIL</td></tr><tr><td>R06_invalid_phone</td><td>Validity</td><td>High</td><td class="n">8</td><td>FAIL</td></tr><tr><td>R07_age_out_of_range</td><td>Range</td><td>Medium</td><td class="n">4</td><td>FAIL</td></tr><tr><td>R08_invalid_date</td><td>Validity</td><td>High</td><td class="n">8</td><td>FAIL</td></tr><tr><td>R09_invalid_category</td><td>Validity</td><td>High</td><td class="n">10</td><td>FAIL</td></tr><tr><td>R10_negative_value</td><td>Range</td><td>High</td><td class="n">6</td><td>FAIL</td></tr><tr><td>R11_invalid_data_type</td><td>Data type</td><td>High</td><td class="n">6</td><td>FAIL</td></tr><tr><td>R12_inconsistent_formatting</td><td>Consistency</td><td>Low</td><td class="n">16</td><td>FAIL</td></tr><tr><td>R13_value_out_of_range</td><td>Range</td><td>Medium</td><td class="n">2</td><td>FAIL</td></tr><tr><td>R14_referential_integrity</td><td>Referential integrity</td><td>Medium</td><td class="n">4</td><td>FAIL</td></tr><tr><td>R15_business_rule</td><td>Business rule</td><td>Medium</td><td class="n">6</td><td>FAIL</td></tr></tbody>
+        </table></div>
+        <p><b>Quality score:</b> 100 × (0.25 × completeness + 0.20 × uniqueness + 0.35 × validity + 0.20 × consistency), where each dimension is the share of records with no problem of that kind. The weighting is my project's choice, not an industry standard, and the dashboard shows every input.</p>
+        <div class="scroll"><table class="tbl">
+          <thead><tr><th>Dimension</th><th class="n">Records failing</th><th class="n">Score</th><th class="n">Weight</th></tr></thead>
+          <tbody><tr><td>Completeness</td><td class="n">11</td><td class="n">98.9%</td><td class="n">0.25</td></tr><tr><td>Uniqueness</td><td class="n">13</td><td class="n">98.7%</td><td class="n">0.2</td></tr><tr><td>Validity</td><td class="n">62</td><td class="n">93.8%</td><td class="n">0.35</td></tr><tr><td>Consistency</td><td class="n">16</td><td class="n">98.4%</td><td class="n">0.2</td></tr></tbody>
+        </table></div>
+      </section>
+      <section class="cs-sec" id="defects"><span class="label">what was found</span><h2>Defects discovered</h2>
+        <p><b>In the data:</b> all 102 injected defects were detected. They produced 108 findings in 102 of 1,003 records (9 Critical, 64 High, 19 Medium, 16 Low), with nothing flagged that wasn't planted. Examples:</p>
+        <div class="deliv"><div><b><span class="sev s-critical">Critical</span> DEF-0001 · (missing)</b><span>Required field &#x27;customer_id&#x27; is empty</span><span class="small">Fix: Assign the correct ID from the master customer list</span></div><div><b><span class="sev s-major">High</span> DEF-0010 · CUST-00063</b><span>&#x27;2021/03/15&#x27; is not a real date in YYYY-MM-DD format</span><span class="small">Fix: Convert to ISO format or correct the impossible date</span></div><div><b><span class="sev s-minor">Medium</span> DEF-0074 · CUST-00061</b><span>Active accounts must have a phone number</span><span class="small">Fix: Correct the record or escalate to the data owner</span></div><div><b><span class="sev s-minor">Low</span> DEF-0093 · CUST-00036</b><span>city: leading/trailing whitespace</span><span class="small">Fix: Trim whitespace and apply the standard case</span></div></div>
+        <p><b>In my own code:</b> testing and review found 9 real defects, all fixed and re-tested. The most important:</p>
+        <ul>
+          <li><b>Malformed CSV files were accepted silently.</b> An unterminated quote swallowed the rest of the file. The loader now rejects such files and names the line.</li>
+          <li><b>The first score design was misleading.</b> It scored the defective data at 99.5/100 although 1 record in 10 had a problem. It was replaced with a per-record method.</li>
+          <li><b>The determinism test would have failed on Windows,</b> where Git converts line endings. This was fixed and proven by re-running with CRLF files.</li>
+        </ul>
+      </section>
+      <section class="cs-sec" id="tests"><span class="label">evidence</span><h2>Actual test execution results</h2>
+        <div class="scroll"><table class="tbl">
+          <thead><tr><th>Test file</th><th class="n">Tests</th><th class="n">Passed</th><th class="n">Failed</th></tr></thead>
+          <tbody><tr><td><code>test_app.py</code></td><td class="n">15</td><td class="n">15</td><td class="n">0</td></tr><tr><td><code>test_data_quality.py</code></td><td class="n">10</td><td class="n">10</td><td class="n">0</td></tr><tr><td><code>test_database.py</code></td><td class="n">17</td><td class="n">17</td><td class="n">0</td></tr><tr><td><code>test_edge_cases.py</code></td><td class="n">20</td><td class="n">20</td><td class="n">0</td></tr><tr><td><code>test_validators.py</code></td><td class="n">96</td><td class="n">96</td><td class="n">0</td></tr><tr><td><b>Total</b></td><td class="n">158</td><td class="n">158</td><td class="n">0</td></tr></tbody>
+        </table></div>
+        <p>The full suite passes on Python 3.13 and on a fresh Python 3.10 install. Live browser checks:</p>
+        <ul>
+          <li>An .xlsx file, a 3-column CSV and an empty file were each rejected with a specific message.</li>
+          <li>A 60-record upload with renamed headers validated correctly.</li>
+          <li>All four downloads work, and the results CSV is identical to the command-line output.</li>
+          <li>Search returned the independently computed counts.</li>
+          <li>There were no browser console errors.</li>
+        </ul>
+        <div class="shots" style="margin-top:16px"><figure><img src="data-validation-evidence/pytest-report.jpg" alt="pytest-html report from the final run" loading="lazy"><figcaption>pytest-html report from the final run</figcaption></figure></div>
+      </section>
+      <section class="cs-sec" id="screens"><span class="label">the dashboard</span><h2>Dashboard screenshots</h2>
+        <div class="shots">
+          <figure><img src="data-validation-evidence/dashboard-overview.jpg" alt="Overview: KPIs, data quality distribution, results by rule and the score calculation" loading="lazy"><figcaption>Overview: KPIs, data quality distribution, results by rule and the score calculation</figcaption></figure>
+        </div>
+        <div class="shots" style="margin-top:16px">
+          <figure><img src="data-validation-evidence/defect-analysis.jpg" alt="Defect analysis: defects by category and severity, filterable defect log" loading="lazy"><figcaption>Defect analysis: defects by category and severity, filterable defect log</figcaption></figure>
+          <figure><img src="data-validation-evidence/data-quality-metrics.jpg" alt="Data quality analysis: counts by problem type and invalid records by column" loading="lazy"><figcaption>Data quality analysis: counts by problem type and invalid records by column</figcaption></figure>
+          <figure><img src="data-validation-evidence/compare-clean-defective.jpg" alt="Data explorer: a record compared across the clean and defective samples" loading="lazy"><figcaption>Data explorer: a record compared across the clean and defective samples</figcaption></figure>
+          <figure><img src="data-validation-evidence/upload-validated.jpg" alt="Validate a file: 60 uploaded records validated, headers normalised" loading="lazy"><figcaption>Validate a file: 60 uploaded records validated, headers normalised</figcaption></figure>
+          <figure><img src="data-validation-evidence/upload-error.jpg" alt="A file with missing columns is rejected, naming each missing column" loading="lazy"><figcaption>A file with missing columns is rejected, naming each missing column</figcaption></figure>
+          <figure><img src="data-validation-evidence/reports-downloads.jpg" alt="Reports: validation results, defect log, JSON summary and HTML report" loading="lazy"><figcaption>Reports: validation results, defect log, JSON summary and HTML report</figcaption></figure>
+        </div>
+      </section>
+      <section class="cs-sec" id="findings"><span class="label">what it showed</span><h2>Key findings</h2>
+        <ul>
+          <li><b>A known-answer dataset turns "it seems to work" into a measurable result:</b> 108 of 108 expected findings, 0 false positives on 1,000 clean records.</li>
+          <li><b>Two implementations are better than one.</b> Writing the rules in SQL as well forced every rule to be defined precisely (how to trim, case-sensitivity, what counts as a number), and the two sets of results agree completely.</li>
+          <li><b>Designing rules so they don't overlap makes reports actionable.</b> Trimming first and ignoring case for categories means " Active" is reported once, as formatting, not three times.</li>
+          <li><b>Scores need context.</b> The defective sample scores 97.0, yet 10.2% of its records need attention. That's why the dashboard shows the valid-record rate and the score breakdown right next to the score.</li>
+        </ul>
+      </section>
+      <section class="cs-sec" id="limits"><span class="label">honest scope</span><h2>Limitations</h2>
+        <ul>
+          <li>Synthetic data covering 10 countries and 30 cities. The reference lists live in the config file.</li>
+          <li>The capitalisation rule is simple, so names like "de Silva" may need exceptions.</li>
+          <li>Files are processed in memory. The app was tested on files of about 1,000 records, not very large files.</li>
+          <li>SQLite only changes the case of ASCII letters, so case-insensitive matching of accented values can differ from Python. This doesn't affect the bundled data.</li>
+        </ul>
+      </section>
+      <section class="cs-sec" id="lessons"><span class="label">what i learned</span><h2>Lessons learned</h2>
+        <ul>
+          <li>Test the tool with data whose answers you already know. Otherwise "no findings" can't be told apart from "didn't look".</li>
+          <li>Never convert values while loading. Reading everything as text is what makes type errors visible.</li>
+          <li>Silent acceptance is the most dangerous kind of failure. A malformed file that loads without an error is worse than one that crashes.</li>
+          <li>Check that tests are portable: a test that passes on one operating system can fail on another for reasons unrelated to the code.</li>
+        </ul>
+      </section>
+      <section class="cs-sec" id="repo"><span class="label">read more</span><h2>GitHub repository</h2>
+        <p>The repository has the source code, datasets and defect manifest, SQL scripts, all 158 tests with their execution report, the defect log, the strategy and plan, the test cases, the validation rules, a user guide, the screenshots, and step-by-step Windows 11 setup.</p>
+        <div class="doclinks">
+          <a class="btn primary" href="https://github.com/chrieoenga-ship-it/data-validation-dashboard" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg> View the repository on GitHub</a>
+          <a class="btn" href="https://github.com/chrieoenga-ship-it/data-validation-dashboard/blob/main/docs/defect_report.md" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z"/><path d="M9 13h6M9 17h6"/></svg> Read the defect report</a>
+        </div>
+      </section>
     </div>
   </div>
   <nav class="pager" aria-label="More projects">
