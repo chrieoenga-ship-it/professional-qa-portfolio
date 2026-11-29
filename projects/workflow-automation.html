@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lead intake and follow-up workflow · Chrie Papi</title>
-<meta name="description" content="Automate a small business&#x27;s contact-form process, from capture and validation to logging and follow-up email.">
+<title>Workflow automation and QA testing framework · Chrie Papi</title>
+<meta name="description" content="A customer-order workflow in Python that validates input, retries an unreliable API safely, never creates duplicate orders, and is proven by 266 automated tests on a 195-row data set with planted defects.">
 <meta name="theme-color" content="#0A0A0B">
-<meta property="og:title" content="Lead intake and follow-up workflow · Chrie Papi">
-<meta property="og:description" content="Automate a small business&#x27;s contact-form process, from capture and validation to logging and follow-up email.">
+<meta property="og:title" content="Workflow automation and QA testing framework · Chrie Papi">
+<meta property="og:description" content="A customer-order workflow in Python that validates input, retries an unreliable API safely, never creates duplicate orders, and is proven by 266 automated tests on a 195-row data set with planted defects.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="../assets/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -385,6 +385,15 @@ details.more .scroll{padding:0 12px 10px}
 .cs-sec ul + .figs{margin-top:22px}
 
 </style>
+<style>
+/* page-specific: screenshots at natural size */
+.shots{display:grid;gap:16px;grid-template-columns:1fr}
+@media(min-width:900px){.shots.two{grid-template-columns:1fr 1fr}}
+.shots figure img{width:100%;height:auto;display:block;background:#0A0A0B;border-bottom:1px solid var(--line)}
+.flow{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:18px 0}
+.flow div{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--card)}
+.flow b{display:block;font-size:.95rem;margin-bottom:4px}.flow span{font-size:.85rem;opacity:.8}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -406,31 +415,168 @@ details.more .scroll{padding:0 12px 10px}
 <section class="cs-hero">
   <div class="wrap">
     <nav class="crumbs reveal" aria-label="Breadcrumb"><a href="../index.html">home</a><span>/</span><a href="../index.html#work">work</a><span>/</span><span>05</span></nav>
-    <h1 class="reveal d1">Lead intake and follow-up workflow</h1>
-    <p class="lede reveal d2">Automate a small business&#x27;s contact-form process, from capture and validation to logging and follow-up email.</p>
+    <h1 class="reveal d1">Workflow automation and QA testing framework</h1>
+    <p class="lede reveal d2">A customer-order processing workflow in Python, built to cope with bad input and an unreliable API. It validates every order, rejects invalid and duplicate records, retries only the failures worth retrying, recovers from a crash without creating duplicate orders, and records everything in SQLite. A test suite of 266 automated tests proves each of those behaviours.</p>
     <div class="cs-meta reveal d3">
       <div><small>project</small><b>05 of 07</b></div>
-      <div><small>area</small><b>Business workflow automation</b></div>
-      <div><small>status</small><b class="state">planned</b></div>
-      <div><small>main tools</small><b>n8n, Make, Zapier</b></div>
+      <div><small>area</small><b>Business workflow automation and QA</b></div>
+      <div><small>status</small><b class="state done">complete · 266/266 tests passed</b></div>
+      <div><small>main tools</small><b>Python, requests, SQLite, pytest, Streamlit</b></div>
     </div>
-    <div class="notice reveal d3"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg><span>This case study is currently a project plan. The results, screenshots and source code will be added once the work is complete. Nothing on this page is presented as finished.</span></div>
+    <div class="stats reveal d3">
+      <div><b>266</b><span>automated tests passed</span></div>
+      <div><b>195 / 195</b><span>rows match the expected outcome</span></div>
+      <div><b>9 of 12</b><span>retried orders recovered</span></div>
+      <div><b>0</b><span>duplicate orders after crash and re-run</span></div>
+    </div>
+    <div class="notice reveal d3"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg><span><b>About the API and data:</b> the order API is a local mock, scripted to return errors, slow responses and dropped connections for chosen orders. No paid or external service is used. The orders are synthetic, with fictional people and reserved example.com email domains. Every number on this page comes from running the code, and the screenshots are captures of the running software.</span></div>
   </div>
 </section>
 <div class="wrap">
   <div class="cs-body">
-    <nav class="toc" aria-label="On this page"><a href="#overview">Overview</a><a href="#objectives">Objectives</a><a href="#approach">Approach</a><a href="#tools">Tools</a><a href="#deliverables">Deliverables</a><a href="#status">Status</a></nav>
+    <nav class="toc" aria-label="On this page"><a href="#overview">Overview</a><a href="#problem">Problem</a><a href="#objectives">Objectives</a><a href="#architecture">Architecture</a><a href="#stack">Technology</a><a href="#workflow">Workflow design</a><a href="#qa">QA strategy</a><a href="#tests">Automated tests</a><a href="#results">Results</a><a href="#screens">Screenshots</a><a href="#defects">Defects</a><a href="#lessons">Lessons learned</a><a href="#limits">Limitations</a><a href="#repo">Repository</a></nav>
     <div>
-      <section class="cs-sec" id="overview"><span class="label">the problem</span><h2>Overview</h2><p>A small business receives enquiries through a web form. Someone copies each one into a spreadsheet by hand and replies when they remember. Enquiries get lost, duplicated or answered late.</p><p>The business is a realistic scenario built for this project and is not a real client. The workflow itself will be built and run for real with test submissions.</p></section>
-      <section class="cs-sec" id="objectives"><span class="label">goals</span><h2>Objectives</h2><ul><li>Capture every form submission automatically</li><li>Validate and clean the data before it is stored</li><li>Log enquiries in one place without duplicates</li><li>Send a timely acknowledgement and notify the owner</li><li>Handle failures without losing data</li></ul></section>
-      <section class="cs-sec" id="approach"><span class="label">method</span><h2>Planned approach</h2><ul><li>Map the current manual process and its failure points</li><li>Design the automated flow and its error paths</li><li>Build it in n8n: trigger, validation, deduplication, storage, notifications</li><li>Rebuild the core flow in Make to compare the platforms</li><li>Test with valid, invalid and duplicate submissions</li><li>Document run logs and how the workflow behaves on errors</li></ul></section>
-      <section class="cs-sec" id="tools"><span class="label">stack</span><h2>Tools</h2><div class="tags" style="display:flex;flex-wrap:wrap;gap:8px"><span class="tag">n8n</span><span class="tag">Make</span><span class="tag">Zapier</span><span class="tag">Google Sheets</span><span class="tag">Gmail</span><span class="tag">Webhooks</span></div></section>
-      <section class="cs-sec" id="deliverables"><span class="label">outputs</span><h2>Deliverables</h2><div class="deliv"><div><b>Process map</b><span>Before and after</span></div><div><b>Working workflow</b><span>Exported n8n workflow file</span></div><div><b>Platform comparison</b><span>n8n vs Make vs Zapier</span></div><div><b>Test log</b><span>Valid, invalid and duplicate cases</span></div><div><b>Runbook</b><span>How to operate and fix it</span></div></div></section>
-      <section class="cs-sec" id="status"><span class="label">progress</span><h2>Status</h2><p>This project is planned and hasn't been carried out yet. Results, screenshots and source code will be added here once the work is complete. Nothing on this page is presented as finished.</p></section>
+      <section class="cs-sec" id="overview"><span class="label">at a glance</span><h2>Project overview</h2>
+        <p>The workflow takes a batch of customer orders (CSV or JSON) through eight stages: ingestion, schema validation, business rules, duplicate detection, API processing, retry and recovery, persistence and reporting. Each stage has defined inputs, outputs and error states, and every decision is written to SQLite. It runs from a command-line interface with nine commands, and a Streamlit dashboard shows the stored results.</p>
+        <p>The sample batch has 195 rows: 150 valid orders and 45 rows with planted problems. The mock API is scripted to fail in 15 different ways on chosen orders. An expected-outcome file states, for every row, the status, error codes and number of API attempts the workflow must produce.</p>
+      </section>
+      <section class="cs-sec" id="problem"><span class="label">the problem</span><h2>Problem statement</h2>
+        <p>Order batches from sales channels contain empty fields, impossible quantities, prices with a decimal comma, malformed emails, dates in the wrong format, and the same order sent twice. The fulfilment API isn't perfectly reliable either: it sometimes answers 503, rate-limits, drops the connection or answers too late.</p>
+        <p>A naive script fails in costly ways. It sends bad orders downstream, gives up on the first network error, or retries errors that will never succeed. Worst of all, if it crashes halfway and is run again, customers can be charged twice.</p>
+      </section>
+      <section class="cs-sec" id="objectives"><span class="label">goals</span><h2>Objectives</h2>
+        <ul>
+          <li>Reject every invalid or duplicate record with a precise reason, without sending it</li>
+          <li>Retry transient failures with exponential back-off, up to a limit, and never retry permanent ones</li>
+          <li>Guarantee each order is created exactly once, even after a timeout, a crash or a re-run</li>
+          <li>Record every attempt and error, and report successful, failed and rejected transactions in CSV and JSON</li>
+          <li>Prove all of this with unit, integration and end-to-end tests</li>
+        </ul>
+      </section>
+      <section class="cs-sec" id="architecture"><span class="label">design</span><h2>Architecture</h2>
+        <div class="flow">
+          <div><b>1 · Ingestion</b><span>CSV and JSON; file errors stop the run, row errors reject one row</span></div>
+          <div><b>2 · Schema</b><span>Pydantic model: 9 required fields, formats, strict types</span></div>
+          <div><b>3 · Business rules</b><span>quantity, price, total, currency, country, SKU, date</span></div>
+          <div><b>4 · Duplicates</b><span>same ID, same order under a new ID, already confirmed</span></div>
+          <div><b>5 · API</b><span>requests client, Idempotency-Key header on every call</span></div>
+          <div><b>6 · Retry and recovery</b><span>back-off 0.2 s, 0.4 s; 3 attempts; resume after a crash</span></div>
+          <div><b>7 · Persistence</b><span>SQLite: 7 tables, 13 integrity checks</span></div>
+          <div><b>8 · Reports</b><span>summary plus 5 reports in CSV and JSON</span></div>
+        </div>
+        <p>Each order is saved as <code>processing</code> before the API call and finalised after it. After a crash, the resume command knows exactly which orders were in flight. It re-sends them with the same idempotency key, so the API returns the original confirmation instead of creating a second order.</p>
+      </section>
+      <section class="cs-sec" id="stack"><span class="label">stack</span><h2>Technology stack</h2>
+        <div class="flow">
+          <div><b>Python 3.10+</b><span>workflow engine and CLI</span></div>
+          <div><b>requests + Pydantic</b><span>HTTP client; schema validation</span></div>
+          <div><b>SQLite + SQL</b><span>persistence, schema script, integrity queries</span></div>
+          <div><b>pandas</b><span>CSV and JSON reports</span></div>
+          <div><b>Streamlit + Plotly</b><span>monitoring dashboard</span></div>
+          <div><b>pytest, pytest-html, ruff</b><span>tests, reports, code quality</span></div>
+          
+        </div>
+      </section>
+      <section class="cs-sec" id="workflow"><span class="label">behaviour</span><h2>Workflow design: how failures are handled</h2>
+        <div class="scroll"><table class="tbl">
+          <thead><tr><th>Situation</th><th>Behaviour</th></tr></thead>
+          <tbody>
+            <tr><td>Invalid row (missing field, bad format, rule broken)</td><td>Rejected with every applicable code; never sent</td></tr>
+            <tr><td>Duplicate in the file</td><td>Later copy rejected</td></tr>
+            <tr><td>Order already confirmed in an earlier run</td><td>Skipped, not re-sent</td></tr>
+            <tr><td>Timeout, dropped connection, 429, 500, 502, 503, 504</td><td>Retried with back-off, up to 3 attempts</td></tr>
+            <tr><td>400, 404, 409, 422</td><td>Failed at once; never retried</td></tr>
+            <tr><td>API stored the order but the answer was lost</td><td>The retry returns the original confirmation (idempotent replay)</td></tr>
+            <tr><td>Crash between API call and save</td><td><code>resume</code> finishes the run and replays in-flight orders safely</td></tr>
+            <tr><td>Unusable file (malformed JSON, missing columns, not UTF-8)</td><td>Run marked failed with a specific error code</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+      <section class="cs-sec" id="qa"><span class="label">method</span><h2>QA strategy</h2>
+        <ul>
+          <li><b>Risk-based:</b> each test targets a business risk, such as an invalid order shipped, a valid order lost, a double charge, a retry storm or an order stuck after a crash.</li>
+          <li><b>Expected outcomes written in advance:</b> the data generator plants the problems and writes the expected result for every row at the same time. The end-to-end test compares all 195 rows.</li>
+          <li><b>Fault injection:</b> the mock API is scripted per order: 503 twice then success, a slow response after storing the order, a dropped connection, rate limiting, permanent 422s.</li>
+          <li><b>Boundaries and error guessing:</b> quantity 1 and 100, price 0.01 and 5,000.00, total exactly 25,000, today's date, 30 February, a decimal comma, <code>NaN</code>, booleans in JSON, ragged CSV rows.</li>
+          <li><b>Database invariants:</b> 13 SQL checks that must return zero rows. For example: a confirmed order without a confirmation ID, a permanent error that was retried, more attempts than the limit.</li>
+        </ul>
+      </section>
+      <section class="cs-sec" id="tests"><span class="label">evidence</span><h2>Automated tests</h2>
+        <p><b>266 passed, 0 failed</b> out of 266: 176 unit, 63 integration and 27 end-to-end tests (12 of them drive the dashboard headless).</p>
+        <div class="scroll"><table class="tbl">
+          <thead><tr><th>Level</th><th>Test file</th><th class="n">Tests</th><th class="n">Passed</th><th class="n">Failed</th></tr></thead>
+          <tbody><tr><td>e2e</td><td><code>test_dashboard.py</code></td><td class="n">12</td><td class="n">12</td><td class="n">0</td></tr><tr><td>e2e</td><td><code>test_end_to_end.py</code></td><td class="n">15</td><td class="n">15</td><td class="n">0</td></tr><tr><td>integration</td><td><code>test_api_integration.py</code></td><td class="n">23</td><td class="n">23</td><td class="n">0</td></tr><tr><td>integration</td><td><code>test_database.py</code></td><td class="n">11</td><td class="n">11</td><td class="n">0</td></tr><tr><td>integration</td><td><code>test_reporting.py</code></td><td class="n">5</td><td class="n">5</td><td class="n">0</td></tr><tr><td>integration</td><td><code>test_workflow.py</code></td><td class="n">24</td><td class="n">24</td><td class="n">0</td></tr><tr><td>unit</td><td><code>test_api_client.py</code></td><td class="n">27</td><td class="n">27</td><td class="n">0</td></tr><tr><td>unit</td><td><code>test_config.py</code></td><td class="n">4</td><td class="n">4</td><td class="n">0</td></tr><tr><td>unit</td><td><code>test_ingestion.py</code></td><td class="n">24</td><td class="n">24</td><td class="n">0</td></tr><tr><td>unit</td><td><code>test_retry.py</code></td><td class="n">14</td><td class="n">14</td><td class="n">0</td></tr><tr><td>unit</td><td><code>test_validation.py</code></td><td class="n">107</td><td class="n">107</td><td class="n">0</td></tr><tr><td></td><td><b>Total</b></td><td class="n">266</td><td class="n">266</td><td class="n">0</td></tr></tbody>
+        </table></div>
+        <p>The suite also passes on a fresh Python 3.10 install.</p>
+        <div class="shots" style="margin-top:16px"><figure><img src="workflow-automation-evidence/pytest-report.jpg" alt="pytest-html report: 266 passed, 0 failed" loading="lazy"><figcaption>pytest-html report: 266 passed, 0 failed</figcaption></figure></div>
+      </section>
+      <section class="cs-sec" id="results"><span class="label">what it produced</span><h2>Actual results</h2>
+        <div class="scroll"><table class="tbl">
+          <thead><tr><th>Sample run (195 rows)</th><th class="n">Result</th></tr></thead>
+          <tbody>
+            <tr><td>Orders accepted by the API</td><td class="n">144</td></tr>
+            <tr><td>Orders failed (scripted API failures)</td><td class="n">6</td></tr>
+            <tr><td>Rows rejected before sending</td><td class="n">45</td></tr>
+            <tr><td>Retries / orders retried</td><td class="n">18 / 12</td></tr>
+            <tr><td>Rows matching the expected outcome</td><td class="n">195 / 195</td></tr>
+            <tr><td>SQL integrity checks passed</td><td class="n">13 / 13</td></tr>
+          </tbody>
+        </table></div>
+        <ul>
+          <li><b>Retries worked as designed:</b> 9 of the 12 retried orders recovered within the limit. The 3 that didn't (503 every time, or a timeout every time) stopped at exactly 3 attempts.</li>
+          <li><b>Permanent errors were never retried:</b> the 422 and 400 orders made exactly one call each.</li>
+          <li><b>No duplicates:</b> a re-run of the same file skipped all 144 confirmed orders. After a simulated crash, the resumed run reached the same result for every row, and the order caught mid-crash got its original confirmation back.</li>
+          <li><b>The rejected-record report names every problem:</b> all 45 planted rows are rejected with the expected code, including rows with two errors.</li>
+        </ul>
+        <div class="shots" style="margin-top:16px"><figure><img src="workflow-automation-evidence/cli-workflow-run.jpg" alt="Command-line run: retry warnings, final failures and the stage summary" loading="lazy"><figcaption>Command-line run: retry warnings, final failures and the stage summary</figcaption></figure></div>
+      </section>
+      <section class="cs-sec" id="screens"><span class="label">the dashboard</span><h2>Screenshots</h2>
+        <div class="shots"><figure><img src="workflow-automation-evidence/dashboard-overview.jpg" alt="Overview: KPIs, outcome of every record, errors by category and code, events by stage" loading="lazy"><figcaption>Overview: KPIs, outcome of every record, errors by category and code, events by stage</figcaption></figure></div>
+        <div class="shots two" style="margin-top:16px">
+          <figure><img src="workflow-automation-evidence/retry-history.jpg" alt="Retry history: 168 API calls, 12 orders retried, 9 recovered, 3 reached the limit" loading="lazy"><figcaption>Retry history: 168 API calls, 12 orders retried, 9 recovered, 3 reached the limit</figcaption></figure>
+          <figure><img src="workflow-automation-evidence/failed-orders.jpg" alt="Orders filtered to the 6 failures, with the rejected input rows below" loading="lazy"><figcaption>Orders filtered to the 6 failures, with the rejected input rows below</figcaption></figure>
+          <figure><img src="workflow-automation-evidence/execution-history.jpg" alt="Execution history: full run, crash and resume, re-run with 144 skipped, unusable file" loading="lazy"><figcaption>Execution history: full run, crash and resume, re-run with 144 skipped, unusable file</figcaption></figure>
+          <figure><img src="workflow-automation-evidence/run-workflow.jpg" alt="Run workflow page: the pipeline started from the browser" loading="lazy"><figcaption>Run workflow page: the pipeline started from the browser</figcaption></figure>
+          <figure><img src="workflow-automation-evidence/error-log.jpg" alt="Error log viewer with category and code filters" loading="lazy"><figcaption>Error log viewer with category and code filters</figcaption></figure>
+        </div>
+      </section>
+      <section class="cs-sec" id="defects"><span class="label">quality</span><h2>Defects identified</h2>
+        <p>8 defects were found during development and testing. All were fixed and covered by a test or re-checked. The most important:</p>
+        <ul>
+          <li><b>DEF-01 (high):</b> re-processing a failed order in a later run rewrote the earlier execution's history, so its failed-orders report came out empty. Found while capturing dashboard screenshots. Fixed with a per-execution order table; a regression test now guards it.</li>
+          <li><b>DEF-03 (high):</b> in embedded mode, the mock API forgot accepted orders between processes, so a resumed run couldn't demonstrate idempotent replay. Fixed with durable mock state, as a real API would have.</li>
+          <li><b>DEF-02 (medium):</b> interrupted runs stored zero counts. <b>DEF-06 (medium):</b> the Run workflow page hid skipped orders, so a correct re-run looked as if 144 orders had vanished.</li>
+          <li>Smaller fixes: a slow test fixture (integration suite from 26.2 s to 4.8 s), a stale sidebar count, an overlapping chart legend and a lint finding.</li>
+        </ul>
+        <p>The 6 failed orders in the sample run are the scripted API failures, not defects in the workflow.</p>
+      </section>
+      <section class="cs-sec" id="lessons"><span class="label">takeaways</span><h2>Lessons learned</h2>
+        <ul>
+          <li>Retrying is easy; retrying safely is the hard part. Without an idempotency key, every retry after a timeout is a possible double charge.</li>
+          <li>Save the intent before the side effect. Writing <code>processing</code> before the API call is what makes recovery exact rather than a guess.</li>
+          <li>Write the expected result for every row before running the code. A per-row comparison finds regressions that totals hide.</li>
+          <li>Look at the product, not only the tests. Three of the eight defects were found by reading the dashboard, and all the tests were green at the time.</li>
+        </ul>
+      </section>
+      <section class="cs-sec" id="limits"><span class="label">honest scope</span><h2>Limitations</h2>
+        <ul>
+          <li>The API is a local mock with scripted failures. Real APIs fail in less tidy ways.</li>
+          <li>An order that times out on every attempt is marked failed, although the API may have stored it. A later re-send is safe thanks to the idempotency key, but there is no automatic reconciliation step yet.</li>
+          <li>Duplicate-content detection is exact; near-duplicates aren't caught.</li>
+          <li>Processing is sequential, and SQLite suits batch sizes like this one rather than parallel workers.</li>
+        </ul>
+      </section>
+      <section class="cs-sec" id="repo"><span class="label">read more</span><h2>GitHub repository</h2>
+        <p>The repository has the source code, the mock API, the sample data with its expected outcomes, the SQL schema and integrity checks, all 266 tests with their execution report, the dashboard, and the documentation: architecture, test strategy, test plan, test cases, defect report and user guide, with Windows setup steps.</p>
+        <div class="doclinks">
+          <a class="btn primary" href="https://github.com/chrieoenga-ship-it/workflow-automation-qa" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg> View the repository on GitHub</a>
+          <a class="btn" href="https://github.com/chrieoenga-ship-it/workflow-automation-qa/blob/main/docs/defect_report.md" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z"/><path d="M9 13h6M9 17h6"/></svg> Read the defect report</a>
+        </div>
+      </section>
     </div>
   </div>
   <nav class="pager" aria-label="More projects">
-    <a href="data-validation-dashboard.html"><small>← previous · 04</small><b>Messy dataset to validated dashboard</b></a>
+    <a href="data-validation-dashboard.html"><small>← previous · 04</small><b>Data validation dashboard</b></a>
     <a class="next" href="python-sql-etl.html"><small>next · 06 →</small><b>CSV-to-SQL pipeline and analysis</b></a>
   </nav>
 </div>
