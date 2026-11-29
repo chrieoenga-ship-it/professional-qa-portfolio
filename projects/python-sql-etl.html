@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CSV-to-SQL pipeline and analysis · Chrie Papi</title>
-<meta name="description" content="Load raw CSV files into a relational database with a Python ETL script, then answer business questions in SQL.">
+<meta name="description" content="A Python ETL pipeline that loads retail CSV files into a constrained SQLite database, rejects bad rows with traceable error codes and answers 20 business questions in SQL, verified by 180 tests and CI on Ubuntu and Windows.">
 <meta name="theme-color" content="#0A0A0B">
 <meta property="og:title" content="CSV-to-SQL pipeline and analysis · Chrie Papi">
-<meta property="og:description" content="Load raw CSV files into a relational database with a Python ETL script, then answer business questions in SQL.">
+<meta property="og:description" content="A Python ETL pipeline that loads retail CSV files into a constrained SQLite database, rejects bad rows with traceable error codes and answers 20 business questions in SQL, verified by 180 tests and CI on Ubuntu and Windows.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="../assets/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -385,6 +385,15 @@ details.more .scroll{padding:0 12px 10px}
 .cs-sec ul + .figs{margin-top:22px}
 
 </style>
+<style>
+/* page-specific: screenshots at natural size */
+.shots{display:grid;gap:16px;grid-template-columns:1fr}
+@media(min-width:900px){.shots.two{grid-template-columns:1fr 1fr}}
+.shots figure img{width:100%;height:auto;display:block;background:#0A0A0B;border-bottom:1px solid var(--line)}
+.flow{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:18px 0}
+.flow div{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--card)}
+.flow b{display:block;font-size:.95rem;margin-bottom:4px}.flow span{font-size:.85rem;opacity:.8}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -407,26 +416,163 @@ details.more .scroll{padding:0 12px 10px}
   <div class="wrap">
     <nav class="crumbs reveal" aria-label="Breadcrumb"><a href="../index.html">home</a><span>/</span><a href="../index.html#work">work</a><span>/</span><span>06</span></nav>
     <h1 class="reveal d1">CSV-to-SQL pipeline and analysis</h1>
-    <p class="lede reveal d2">Load raw CSV files into a relational database with a Python ETL script, then answer business questions in SQL.</p>
+    <p class="lede reveal d2">A Python ETL pipeline that turns four inconsistent retail CSV exports into a SQLite database that cannot hold invalid data. It normalises messy but valid values, rejects broken rows with a precise error code without stopping the load, can be re-run safely, and answers 20 business questions with documented SQL. A test oracle written alongside the data proves the rejections and the money totals.</p>
     <div class="cs-meta reveal d3">
       <div><small>project</small><b>06 of 07</b></div>
       <div><small>area</small><b>Python and SQL data processing</b></div>
-      <div><small>status</small><b class="state">planned</b></div>
-      <div><small>main tools</small><b>Python, pandas, SQLite</b></div>
+      <div><small>status</small><b class="state done">complete · 180/180 tests passed</b></div>
+      <div><small>main tools</small><b>Python, SQLite, SQL, matplotlib, pytest</b></div>
     </div>
-    <div class="notice reveal d3"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg><span>This case study is currently a project plan. The results, screenshots and source code will be added once the work is complete. Nothing on this page is presented as finished.</span></div>
+    <div class="stats reveal d3">
+      <div><b>2,968</b><span>valid rows loaded</span></div>
+      <div><b>49 / 49</b><span>planted bad rows rejected with the expected codes</span></div>
+      <div><b>25</b><span>SQL analyses (20 business questions + 5 window-function)</span></div>
+      <div><b>€0.00</b><span>difference between SQL totals and the independent Python check</span></div>
+    </div>
+    <div class="notice reveal d3"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg><span><b>About the data:</b> the retail data is synthetic, produced by a seeded generator in the repository (the same seed always gives byte-identical files). People are fictional and emails use reserved example.com domains. The findings below show the method working on that data, not the performance of a real business. Every number on this page comes from running the code; the terminal images are captured command output rendered as images.</span></div>
   </div>
 </section>
 <div class="wrap">
   <div class="cs-body">
-    <nav class="toc" aria-label="On this page"><a href="#overview">Overview</a><a href="#objectives">Objectives</a><a href="#approach">Approach</a><a href="#tools">Tools</a><a href="#deliverables">Deliverables</a><a href="#status">Status</a></nav>
+    <nav class="toc" aria-label="On this page"><a href="#overview">Overview</a><a href="#problem">Problem</a><a href="#objectives">Objectives</a><a href="#architecture">Architecture</a><a href="#schema">Database schema</a><a href="#validation">Validation rules</a><a href="#etl">ETL results</a><a href="#sql">SQL questions</a><a href="#findings">Findings</a><a href="#charts">Charts</a><a href="#evidence">SQL evidence</a><a href="#tests">Tests and CI</a><a href="#lessons">Lessons learned</a><a href="#limits">Limitations</a><a href="#repo">Repository</a></nav>
     <div>
-      <section class="cs-sec" id="overview"><span class="label">the problem</span><h2>Overview</h2><p>Business data arrives as separate CSV exports that don&#x27;t line up. Answering a simple question means opening several files and matching rows by hand, which is slow and error-prone.</p><p>The project will use real, openly licensed public data. The pipeline, database and query results will all be included in the repository.</p></section>
-      <section class="cs-sec" id="objectives"><span class="label">goals</span><h2>Objectives</h2><ul><li>Design a clean relational schema for the data</li><li>Write a repeatable Python ETL script with validation checks</li><li>Load the data into SQLite reliably</li><li>Answer realistic business questions with documented SQL queries</li></ul></section>
-      <section class="cs-sec" id="approach"><span class="label">method</span><h2>Planned approach</h2><ul><li>Inspect the source files and design the schema</li><li>Write the Python extract, transform and load steps</li><li>Add data quality checks and logging</li><li>Load and verify row counts and integrity</li><li>Write 10 to 15 SQL queries: joins, aggregations, window functions</li><li>Document each question, query and real output</li></ul></section>
-      <section class="cs-sec" id="tools"><span class="label">stack</span><h2>Tools</h2><div class="tags" style="display:flex;flex-wrap:wrap;gap:8px"><span class="tag">Python</span><span class="tag">pandas</span><span class="tag">SQLite</span><span class="tag">SQL</span><span class="tag">Jupyter</span></div></section>
-      <section class="cs-sec" id="deliverables"><span class="label">outputs</span><h2>Deliverables</h2><div class="deliv"><div><b>Database schema</b><span>Tables, keys and relationships</span></div><div><b>ETL script</b><span>Python, repeatable, logged</span></div><div><b>Quality checks</b><span>Validation and row-count reconciliation</span></div><div><b>SQL query set</b><span>Questions, queries and results</span></div><div><b>README</b><span>How to run it end to end</span></div></div></section>
-      <section class="cs-sec" id="status"><span class="label">progress</span><h2>Status</h2><p>This project is planned and hasn't been carried out yet. Results, screenshots and source code will be added here once the work is complete. Nothing on this page is presented as finished.</p></section>
+      <section class="cs-sec" id="overview"><span class="label">at a glance</span><h2>Project overview</h2>
+        <p>The pipeline reads customers, products, orders and order lines from CSV, validates and normalises every value, and loads the valid records into SQLite in a single transaction. Rejected rows go to a <code>rejected_records</code> table and to per-file CSVs, each with its original values and every error code it triggered. Every run is logged in an <code>etl_runs</code> table. Twenty business questions and five window-function analyses live in plain <code>.sql</code> files. A report command runs them and writes Markdown, JSON and CSV results, a data-quality report and seven charts. The insight sentences are generated from the query results rather than typed in.</p>
+        <p>There are two datasets. In <code>data/raw</code> (2,968 rows) every row is valid, but about 12 % of values arrive in other formats: <code>04/03/2025</code>, <code>€24.90</code>, <code>24,90</code>, <code>10%</code>, <code>Canceled</code>, <code>Credit Card</code>. <code>data/quality_test</code> holds the same rows plus 49 deliberately invalid ones. A manifest lists the exact error codes each invalid row must receive.</p>
+      </section>
+      <section class="cs-sec" id="problem"><span class="label">the problem</span><h2>Problem statement</h2>
+        <p>A small online retailer exports sales from several systems as CSV. The files disagree on date formats, decimal separators, currency symbols and status spellings, and they sometimes contain broken rows: missing emails, negative prices, orders for customers that don't exist, duplicated lines. Totals built directly on these files in a spreadsheet are unreliable. Silently dropping bad rows hides problems, and stopping at the first bad row blocks the whole load.</p>
+      </section>
+      <section class="cs-sec" id="objectives"><span class="label">goals</span><h2>Objectives</h2>
+        <ul>
+          <li>Design a relational schema whose constraints make invalid data impossible to store</li>
+          <li>Normalise valid-but-messy values instead of discarding them</li>
+          <li>Reject each invalid row with every applicable reason, and cascade the rejection to the rows that depend on it</li>
+          <li>Make loads atomic and repeatable: re-running the same files must change nothing</li>
+          <li>Answer recurring business questions with documented, version-controlled SQL</li>
+          <li>Prove the rejections and the money totals against an oracle computed independently of the pipeline</li>
+        </ul>
+      </section>
+      <section class="cs-sec" id="architecture"><span class="label">design</span><h2>ETL architecture</h2>
+        <div class="flow">
+          <div><b>1 · Extract</b><span>UTF-8 check, header normalisation, required columns; file errors stop the run</span></div>
+          <div><b>2 · Transform</b><span>6 date formats, € and decimal commas, % discounts, aliases; money in integer cents</span></div>
+          <div><b>3 · Validate</b><span>30 error codes; all issues per row; duplicates, foreign keys, cascades</span></div>
+          <div><b>4 · Load</b><span>one transaction; upsert or replace; rollback on any error</span></div>
+          <div><b>5 · Track</b><span>etl_runs, rejected_records, rejected and processed CSVs</span></div>
+          <div><b>6 · Analyse</b><span>25 SQL queries over views that hold the revenue rule once</span></div>
+          <div><b>7 · Report</b><span>data-quality report, Markdown/JSON/CSV results, 7 charts</span></div>
+        </div>
+        <p>A command-line interface ties the stages together: <code>init-db</code>, <code>etl</code>, <code>validate</code> (a dry run), <code>analyze</code>, <code>report</code> and <code>test</code>. All SQL that touches data values uses bound parameters, reports show project-relative paths only, and no credentials or network access are involved.</p>
+      </section>
+      <section class="cs-sec" id="schema"><span class="label">database</span><h2>Database schema</h2>
+        <div class="shots"><figure><img src="csv-sql-etl-evidence/er-diagram.jpg" alt="Entity-relationship diagram: four business tables and two pipeline tables" loading="lazy"><figcaption>Entity-relationship diagram: four business tables and two pipeline tables</figcaption></figure></div>
+        <ul>
+          <li><b>Exact money:</b> prices are stored as integer cents and discounts as basis points. Line discounts are rounded half-up to the cent.</li>
+          <li><b>Constraints in the database as well as in Python:</b> ID formats, ISO dates (checked with <code>date(x) IS x</code>, so impossible dates fail), positive prices, quantity 1–100, discount 0–50 %, allowed statuses and payment methods, unique emails and product names, foreign keys, and indexes on join and filter columns.</li>
+          <li><b>One revenue rule:</b> views <code>v_order_lines</code>, <code>v_order_totals</code> and <code>v_sales</code> compute gross, discount and net once. Recognised revenue is the net amount of <b>completed</b> orders. Pending, cancelled and refunded orders are reported separately.</li>
+        </ul>
+      </section>
+      <section class="cs-sec" id="validation"><span class="label">rules</span><h2>Data validation rules</h2>
+        <div class="scroll"><table class="tbl">
+          <thead><tr><th>Group</th><th>Error codes</th></tr></thead>
+          <tbody>
+            <tr><td>File (stops the run)</td><td><code>E_FILE_NOT_FOUND</code> <code>E_ENCODING</code> <code>E_MISSING_COLUMNS</code> <code>E_DUPLICATE_COLUMNS</code> <code>E_MALFORMED_CSV</code> <code>E_FILE_TOO_LARGE</code></td></tr>
+            <tr><td>Format</td><td><code>E_MALFORMED_ROW</code> <code>E_MISSING_VALUE</code> <code>E_INVALID_ID</code> <code>E_INVALID_EMAIL</code> <code>E_INVALID_DATE</code> <code>E_INVALID_NUMBER</code></td></tr>
+            <tr><td>Range</td><td><code>E_FUTURE_DATE</code> <code>E_DATE_OUT_OF_RANGE</code> <code>E_INVALID_PRICE</code> <code>E_INVALID_QUANTITY</code> <code>E_INVALID_DISCOUNT</code></td></tr>
+            <tr><td>Allowed values</td><td><code>E_INVALID_CATEGORY</code> <code>E_INVALID_STATUS</code> <code>E_INVALID_PAYMENT_METHOD</code> <code>E_INVALID_COUNTRY</code></td></tr>
+            <tr><td>Duplicates</td><td><code>E_DUPLICATE_RECORD</code> <code>E_DUPLICATE_KEY</code> <code>E_DUPLICATE_EMAIL</code> <code>E_DUPLICATE_NAME</code></td></tr>
+            <tr><td>Relationships</td><td><code>E_FK_CUSTOMER</code> <code>E_FK_ORDER</code> <code>E_FK_PRODUCT</code> <code>E_ORDER_BEFORE_SIGNUP</code> <code>E_ORDER_NO_ITEMS</code></td></tr>
+          </tbody>
+        </table></div>
+      </section>
+      <section class="cs-sec" id="etl"><span class="label">what it produced</span><h2>ETL results</h2>
+        <div class="scroll"><table class="tbl">
+          <thead><tr><th>Run</th><th class="n">Source rows</th><th class="n">Loaded</th><th class="n">Rejected</th><th>Inserted / updated / unchanged</th></tr></thead>
+          <tbody>
+            <tr><td>1 · <code>etl</code> on <code>data/raw</code></td><td class="n">2,968</td><td class="n">2,968</td><td class="n">0</td><td>2,968 / 0 / 0</td></tr>
+            <tr><td>2 · same files again</td><td class="n">2,968</td><td class="n">2,968</td><td class="n">0</td><td>0 / 0 / 2,968</td></tr>
+            <tr><td>3 · <code>etl --source data/quality_test</code></td><td class="n">3,017</td><td class="n">2,968</td><td class="n">49</td><td>0 / 0 / 2,968</td></tr>
+          </tbody>
+        </table></div>
+        <p>Run 3 rejected exactly the 49 planted rows with the codes in the manifest, and left the database identical to the clean load. After loading, <code>PRAGMA integrity_check</code> returns <code>ok</code>, <code>foreign_key_check</code> finds 0 violations, and no order is left without lines. Each run takes about 0.1 s.</p>
+        <div class="scroll"><table class="tbl"><thead><tr><th>File (run 3)</th><th class="n">Source rows</th><th class="n">Valid</th><th class="n">Rejected</th><th class="n">Duplicates</th></tr></thead><tbody><tr><td style="white-space:nowrap"><code>customers.csv</code></td><td class="n">161</td><td class="n">150</td><td class="n">11</td><td class="n">3</td></tr><tr><td style="white-space:nowrap"><code>products.csv</code></td><td class="n">43</td><td class="n">36</td><td class="n">7</td><td class="n">1</td></tr><tr><td style="white-space:nowrap"><code>orders.csv</code></td><td class="n">1,031</td><td class="n">1,020</td><td class="n">11</td><td class="n">1</td></tr><tr><td style="white-space:nowrap"><code>order_items.csv</code></td><td class="n">1,782</td><td class="n">1,762</td><td class="n">20</td><td class="n">2</td></tr></tbody></table></div>
+        <p>Rejections by error code in run 3 (a row can carry more than one code): <code>E_FK_ORDER</code> 9, <code>E_MISSING_VALUE</code> 4, <code>E_DUPLICATE_RECORD</code> 3, <code>E_INVALID_PRICE</code> 3, <code>E_INVALID_QUANTITY</code> 3, <code>E_DUPLICATE_KEY</code> 2, <code>E_FK_CUSTOMER</code> 2, <code>E_FK_PRODUCT</code> 2, <code>E_FUTURE_DATE</code> 2, <code>E_INVALID_DISCOUNT</code> 2, <code>E_INVALID_ID</code> 2, <code>E_INVALID_NUMBER</code> 2, <code>E_ORDER_NO_ITEMS</code> 2, <code>E_DATE_OUT_OF_RANGE</code> 1, <code>E_DUPLICATE_EMAIL</code> 1, <code>E_DUPLICATE_NAME</code> 1, <code>E_INVALID_CATEGORY</code> 1, <code>E_INVALID_COUNTRY</code> 1, <code>E_INVALID_DATE</code> 1, <code>E_INVALID_EMAIL</code> 1, <code>E_INVALID_PAYMENT_METHOD</code> 1, <code>E_INVALID_STATUS</code> 1, <code>E_MALFORMED_ROW</code> 1, <code>E_ORDER_BEFORE_SIGNUP</code> 1.</p>
+        <div class="shots" style="margin-top:16px"><figure><img src="csv-sql-etl-evidence/cli-etl-quality-test.jpg" alt="ETL on data/quality_test: 2,968 rows unchanged, 49 rejected, then the report command" loading="lazy"><figcaption>ETL on data/quality_test: 2,968 rows unchanged, 49 rejected, then the report command</figcaption></figure></div>
+        <div class="shots" style="margin-top:16px"><figure><img src="csv-sql-etl-evidence/cli-etl-clean-rerun.jpg" alt="First load inserts 2,968 rows; the same files again change nothing" loading="lazy"><figcaption>First load inserts 2,968 rows; the same files again change nothing</figcaption></figure></div>
+        <div class="shots" style="margin-top:16px"><figure><img src="csv-sql-etl-evidence/cli-validate.jpg" alt="validate: a dry run that lists the rejected rows and exits with code 2" loading="lazy"><figcaption>validate: a dry run that lists the rejected rows and exits with code 2</figcaption></figure></div>
+      </section>
+      <section class="cs-sec" id="sql"><span class="label">analysis</span><h2>SQL business questions</h2>
+        <p>Each question is a named block in <code>sql/business_questions.sql</code> or <code>sql/advanced_analysis.sql</code>. They use joins, CTEs, conditional aggregation and window functions (<code>LAG</code>, <code>LEAD</code>, <code>RANK</code>, <code>NTILE</code>, running sums and moving averages). The finding in the right-hand column was generated from each query's actual result.</p>
+        <div class="scroll"><table class="tbl">
+          <thead><tr><th>#</th><th>Question</th><th>Finding (generated from the result)</th></tr></thead>
+          <tbody><tr><td style="white-space:nowrap"><code>Q01</code></td><td>How much revenue did completed orders generate, before and after discounts, and what is the average order value?</td><td>810 completed orders produced €186,856.77 of net revenue after €8,930.73 of discounts (4.6 % of gross); the average completed order is worth €230.69.</td></tr><tr><td style="white-space:nowrap"><code>Q02</code></td><td>How do completed orders and net revenue develop month by month?</td><td>Revenue peaks in 2025-11 (€31,029.12) and is lowest in 2025-02 (€9,319.45). 2025-12 has the most completed orders (122) but a lower average order value (€181.07).</td></tr><tr><td style="white-space:nowrap"><code>Q03</code></td><td>Which categories generate the most net revenue, and what share of the total does each represent?</td><td>Electronics (33.8 %) and Home &amp; Kitchen (28.1 %) together earn 61.9 % of revenue; Books is the smallest at 6.6 %.</td></tr><tr><td style="white-space:nowrap"><code>Q04</code></td><td>Which ten products bring in the most net revenue?</td><td>Stand Mixer is the top earner with €39,977.95, 21.4 % of all revenue, followed by 4K Action Camera (€30,879.65).</td></tr><tr><td style="white-space:nowrap"><code>Q05</code></td><td>Which ten products sell the most units, regardless of price?</td><td>Stand Mixer also sells the most units (120). 4 of the ten volume leaders are not in the revenue top 10 (for example 1000-Piece Puzzle): they sell often but at low prices.</td></tr><tr><td style="white-space:nowrap"><code>Q06</code></td><td>Who are the ten most valuable customers, and how often do they order?</td><td>The ten most valuable customers spent €48,099.09 in total (25.7 % of revenue); the leader, C0107, placed 20 completed orders worth €7,105.69.</td></tr><tr><td style="white-space:nowrap"><code>Q07</code></td><td>How are customers, completed orders and revenue spread across countries?</td><td>FR, DE, GB generate 58.0 % of revenue. US has the highest average order value (€287.43) from 17 orders.</td></tr><tr><td style="white-space:nowrap"><code>Q08</code></td><td>How do customers pay, and does the average order value differ by payment method?</td><td>card is used for 54.4 % of orders. cash_on_delivery has the highest completed average order value (€296.70).</td></tr><tr><td style="white-space:nowrap"><code>Q09</code></td><td>How many orders end up completed, pending, cancelled or refunded, and how much order value sits in each status?</td><td>79.4 % of orders complete. Cancelled and refunded orders represent €41,410.08 of order value that is excluded from revenue; 63 pending orders (€15,092.84) could still convert.</td></tr><tr><td style="white-space:nowrap"><code>Q10</code></td><td>Which categories lose the most value to cancelled and refunded orders?</td><td>Home &amp; Kitchen loses the largest share of order value to cancellations and refunds (21.3 %); Electronics loses the least (13.3 %).</td></tr><tr><td style="white-space:nowrap"><code>Q11</code></td><td>Which registered customers have not placed any order at all?</td><td>18 registered customers have never ordered; 6 of them signed up in 2025 and 12 earlier. They are a re-activation audience.</td></tr><tr><td style="white-space:nowrap"><code>Q12</code></td><td>How many buying customers came back for a second completed order, and how much revenue do they account for?</td><td>115 of 128 buying customers (89.8 %) placed more than one completed order and account for 99.3 % of revenue.</td></tr><tr><td style="white-space:nowrap"><code>Q13</code></td><td>How often are discounts used, how large are they, and what do they cost?</td><td>43.3 % of completed order lines carry a discount, costing €8,930.73 in total; the 10% level costs the most (€3,085.63).</td></tr><tr><td style="white-space:nowrap"><code>Q14</code></td><td>On which days of the week do customers place the most completed orders?</td><td>Orders are spread fairly evenly across the week: from 106 on Saturday to 127 on Sunday.</td></tr><tr><td style="white-space:nowrap"><code>Q15</code></td><td>How does net revenue change from one quarter to the next?</td><td>2025-Q4 is the strongest quarter with €73,050.72, 71.6 % above the previous quarter.</td></tr><tr><td style="white-space:nowrap"><code>Q16</code></td><td>How many customers signed up each year, and what share of them has placed at least one completed order?</td><td>Conversion to a first completed order by sign-up year: 2023 88.7 %, 2024 87.5 %, 2025 77.5 %. The 2025 cohort converts least, partly because it has had less time to buy.</td></tr><tr><td style="white-space:nowrap"><code>Q17</code></td><td>How long do customers take between signing up and placing their first order (any status, within the 2025 order data)?</td><td>The median gap between sign-up and first order is 367 days (average 339.2); only 14 of 132 buyers ordered within 30 days. Orders cover 2025 only while sign-ups start in 2023, so long gaps are expected here.</td></tr><tr><td style="white-space:nowrap"><code>Q18</code></td><td>Which five products sell the fewest units in completed orders (candidates for review)?</td><td>Field Guide to Birds sells the fewest units (25). Every product sold at least once, so the slow movers are low-volume rather than dead stock.</td></tr><tr><td style="white-space:nowrap"><code>Q19</code></td><td>How many distinct products and units does a completed order contain on average, and how is that distributed?</td><td>52.2 % of completed orders contain a single product (average €124.59); orders with 4 products average €458.72.</td></tr><tr><td style="white-space:nowrap"><code>Q20</code></td><td>Which category earns the most revenue in each country?</td><td>Electronics leads in 7 countries (FR, GB, NL, ES, IT, KE, US); Home &amp; Kitchen leads in 4 countries (DE, BE, IE, PT).</td></tr><tr><td style="white-space:nowrap"><code>A01</code></td><td>How does revenue accumulate through the year, and what does the 3-month moving average show?</td><td>Half of the year&#x27;s revenue is only reached in 2025-08; the 3-month moving average climbs from €12,004.40 in 2025-03 to €24,350.24.</td></tr><tr><td style="white-space:nowrap"><code>A02</code></td><td>By how much does each month&#x27;s revenue rise or fall compared with the previous month?</td><td>The largest monthly rise is 2025-11 (+55.7 %) and the largest fall is 2025-08 (-40.0 %).</td></tr><tr><td style="white-space:nowrap"><code>A03</code></td><td>Which product leads each category, and how far ahead of the runner-up is it?</td><td>Stand Mixer dominates Home &amp; Kitchen, earning €34,811.54 more than the next product in its category.</td></tr><tr><td style="white-space:nowrap"><code>A04</code></td><td>If buying customers are split into four equal groups by lifetime value, how much revenue does each group contribute?</td><td>The top quarter of buying customers brings in 59.7 % of revenue; the bottom quarter 3.0 %.</td></tr><tr><td style="white-space:nowrap"><code>A05</code></td><td>What share of buying customers generates 50 % and 80 % of revenue?</td><td>18.8 % of buying customers generate half of the revenue and 44.5 % generate 80 %.</td></tr></tbody>
+        </table></div>
+        <div class="shots" style="margin-top:16px"><figure><img src="csv-sql-etl-evidence/cli-analyze.jpg" alt="analyze: the 25 queries, row counts, timings and generated findings" loading="lazy"><figcaption>analyze: the 25 queries, row counts, timings and generated findings</figcaption></figure></div>
+      </section>
+      <section class="cs-sec" id="findings"><span class="label">insights</span><h2>Analytical findings</h2>
+        <ul>
+          <li><b>€186,856.77</b> net revenue from 810 completed orders, with an average order of €230.69. Discounts cost €8,930.73, which is 4.6 % of gross.</li>
+          <li><b>Revenue is back-loaded:</b> 2025-Q4 brought €73,050.72, 71.6 % above the previous quarter.</li>
+          <li><b>Concentration:</b> Electronics and Home & Kitchen earn 61.9 % of revenue. 18.8 % of buying customers generate half of it.</li>
+          <li><b>Value excluded from revenue:</b> cancelled and refunded orders total €41,410.08, and 63 pending orders (€15,092.84) could still convert.</li>
+        </ul>
+        <p>Recommendations based on these findings are in <a href="https://github.com/chrieoenga-ship-it/csv-to-sql-pipeline-analysis/blob/main/documentation/business_insights.md" target="_blank" rel="noopener">business_insights.md</a>. Because the data is synthetic, these patterns reflect the generator's settings (for example its Q4 seasonality).</p>
+      </section>
+      <section class="cs-sec" id="charts"><span class="label">visuals</span><h2>Charts</h2>
+        <div class="shots"><figure><img src="csv-sql-etl-evidence/chart-monthly-revenue.jpg" alt="Net revenue by month (completed orders, after discounts)" loading="lazy"><figcaption>Net revenue by month (completed orders, after discounts)</figcaption></figure></div>
+        <div class="shots two" style="margin-top:16px">
+          <figure><img src="csv-sql-etl-evidence/chart-revenue-by-category.jpg" alt="Net revenue by category" loading="lazy"><figcaption>Net revenue by category</figcaption></figure>
+          <figure><img src="csv-sql-etl-evidence/chart-top-products.jpg" alt="Top 10 products by net revenue" loading="lazy"><figcaption>Top 10 products by net revenue</figcaption></figure>
+          <figure><img src="csv-sql-etl-evidence/chart-customer-tiers.jpg" alt="Revenue share by customer value quartile" loading="lazy"><figcaption>Revenue share by customer value quartile</figcaption></figure>
+          <figure><img src="csv-sql-etl-evidence/chart-rejections-by-code.jpg" alt="Rejected rows by error code in the quality-test run" loading="lazy"><figcaption>Rejected rows by error code in the quality-test run</figcaption></figure>
+        </div>
+      </section>
+      <section class="cs-sec" id="evidence"><span class="label">evidence</span><h2>SQL evidence</h2>
+        <p>These queries were run directly against the loaded database through <code>scripts/run_sql.py</code>. It uses Python's built-in <code>sqlite3</code> module with a read-only connection, so no separate sqlite3 command-line tool is needed. The output shows the schema objects, row counts, the order-status totals, a business question and the Pareto analysis. It then checks the run log, the rejected rows per file and table, and the integrity checks.</p>
+        <div class="shots"><figure><img src="csv-sql-etl-evidence/sql-queries.jpg" alt="Schema objects, row counts and business queries on the loaded database" loading="lazy"><figcaption>Schema objects, row counts and business queries on the loaded database</figcaption></figure></div>
+        <div class="shots" style="margin-top:16px"><figure><img src="csv-sql-etl-evidence/sql-quality-checks.jpg" alt="ETL run log, rejected rows and integrity checks" loading="lazy"><figcaption>ETL run log, rejected rows and integrity checks</figcaption></figure></div>
+      </section>
+      <section class="cs-sec" id="tests"><span class="label">verification</span><h2>Tests and continuous integration</h2>
+        <p><b>180 passed, 0 failed</b>. Every test runs on a temporary database and temporary folders. The oracle tests require three things: the rejected rows equal the manifest exactly, the valid records of the quality run equal those of the clean run, and every SQL total matches the Python calculation to the cent.</p>
+        <div class="scroll"><table class="tbl">
+          <thead><tr><th>Test file</th><th>Covers</th><th class="n">Tests</th></tr></thead>
+          <tbody><tr><td style="white-space:nowrap"><code>test_extract.py</code></td><td>encoding, headers, missing and duplicate columns, empty files, malformed rows</td><td class="n">20</td></tr><tr><td style="white-space:nowrap"><code>test_transform.py</code></td><td>every normalisation rule and its error codes</td><td class="n">94</td></tr><tr><td style="white-space:nowrap"><code>test_validation.py</code></td><td>field and cross-record rules, cascades, the 49-row manifest oracle</td><td class="n">28</td></tr><tr><td style="white-space:nowrap"><code>test_load.py</code></td><td>constraints, upsert and replace, rollback, rounding, parameter binding</td><td class="n">12</td></tr><tr><td style="white-space:nowrap"><code>test_analysis.py</code></td><td>SQL results equal the Python oracle to the cent</td><td class="n">14</td></tr><tr><td style="white-space:nowrap"><code>test_pipeline.py</code></td><td>end-to-end runs, run log, failures, CLI, reports, SQL runner</td><td class="n">12</td></tr><tr><td></td><td><b>Total</b></td><td class="n">180</td></tr></tbody>
+        </table></div>
+        <p>Writing the tests caught one real defect: the schema's date check accepted impossible dates such as <code>2024-13-01</code>, because <code>date()</code> returns NULL and a NULL check passes. It was fixed with <code>date(x) IS x</code>, and a test now guards it.</p>
+        <h3 style="margin-top:22px">GitHub Actions</h3>
+        <p>Every push and pull request to <code>main</code>, and manual runs, start the workflow. It has read-only permissions and needs no secrets. It runs ruff, then the full test suite on Ubuntu and Windows with Python 3.10 and 3.12. A final job regenerates the data and checks that it is byte-identical to the committed files, then runs the whole CLI on a fresh database, asserts the 49 rejections and uploads the reports. Results read from the job logs:</p>
+        <div class="scroll"><table class="tbl">
+          <thead><tr><th>Job</th><th>Log result</th><th>Result</th></tr></thead>
+          <tbody><tr><td>Lint (ruff)</td><td>All checks passed!</td><td><span class="state done">passed</span></td></tr><tr><td>Ubuntu · Python 3.10 (SQLite 3.46.1)</td><td>180 passed in 6.32 s</td><td><span class="state done">passed</span></td></tr><tr><td>Ubuntu · Python 3.12 (SQLite 3.46.1)</td><td>180 passed in 4.86 s</td><td><span class="state done">passed</span></td></tr><tr><td>Windows · Python 3.10 (SQLite 3.40.1)</td><td>180 passed in 20.18 s</td><td><span class="state done">passed</span></td></tr><tr><td>Windows · Python 3.12 (SQLite 3.49.1)</td><td>180 passed in 15.76 s</td><td><span class="state done">passed</span></td></tr><tr><td>Pipeline run (fresh database)</td><td>data reproduced byte-identical; 2,968 loaded; 49 rejected; reports uploaded</td><td><span class="state done">passed</span></td></tr></tbody>
+        </table></div>
+        <p><a href="https://github.com/chrieoenga-ship-it/csv-to-sql-pipeline-analysis/actions/runs/46246265349" target="_blank" rel="noopener">Open the workflow run on GitHub</a>.</p>
+        <div class="shots" style="margin-top:16px"><figure><img src="csv-sql-etl-evidence/cli-tests-lint.jpg" alt="Local run: pytest and ruff" loading="lazy"><figcaption>Local run: pytest and ruff</figcaption></figure></div>
+      </section>
+      <section class="cs-sec" id="lessons"><span class="label">takeaways</span><h2>Lessons learned</h2>
+        <ul>
+          <li>Write the expected result while you create the data. A manifest of exact error codes per row catches regressions that a total row count hides.</li>
+          <li>Separate format from validity. Most messy values are valid and only need normalising; rejecting them would throw away good data.</li>
+          <li>Keep the business rule in one place. Defining revenue once in a view means 25 queries can't disagree about it.</li>
+          <li>Test the database constraints themselves. A CHECK that silently passes on NULL looks correct until a test tries to break it.</li>
+        </ul>
+      </section>
+      <section class="cs-sec" id="limits"><span class="label">honest scope</span><h2>Limitations</h2>
+        <ul>
+          <li>The data is synthetic, so the insights demonstrate the analysis, not a real market.</li>
+          <li>Orders cover 2025 only while sign-ups start in 2023, which makes the time to first order look long.</li>
+          <li>Upsert keeps records that disappear from a later file; <code>--mode replace</code> does a full refresh.</li>
+          <li>SQLite suits batch loads like this one. A multi-user setup would move to PostgreSQL.</li>
+        </ul>
+      </section>
+      <section class="cs-sec" id="repo"><span class="label">read more</span><h2>GitHub repository</h2>
+        <p>The repository has the pipeline source, the schema, both SQL files, the data generator with its oracle, the generated reports and charts, the 180 tests, the CI workflow, and documentation covering architecture, the data dictionary, methodology and business insights.</p>
+        <div class="doclinks">
+          <a class="btn primary" href="https://github.com/chrieoenga-ship-it/csv-to-sql-pipeline-analysis" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg> View the repository on GitHub</a>
+          <a class="btn" href="https://github.com/chrieoenga-ship-it/csv-to-sql-pipeline-analysis/blob/main/reports/data_quality_report.md" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z"/><path d="M9 13h6M9 17h6"/></svg> Read the data-quality report</a>
+          <a class="btn" href="https://github.com/chrieoenga-ship-it/csv-to-sql-pipeline-analysis/blob/main/reports/business_questions.md" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z"/><path d="M9 13h6M9 17h6"/></svg> See all query results</a>
+        </div>
+      </section>
     </div>
   </div>
   <nav class="pager" aria-label="More projects">
