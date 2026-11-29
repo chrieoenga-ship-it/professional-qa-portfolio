@@ -450,7 +450,7 @@ details.more .scroll{padding:0 12px 10px}
           <li>Retry transient failures with exponential back-off, up to a limit, and never retry permanent ones</li>
           <li>Guarantee each order is created exactly once, even after a timeout, a crash or a re-run</li>
           <li>Record every attempt and error, and report successful, failed and rejected transactions in CSV and JSON</li>
-          <li>Prove all of this with unit, integration and end-to-end tests</li>
+          <li>Prove all of this with unit, integration and end-to-end tests, run automatically in CI</li>
         </ul>
       </section>
       <section class="cs-sec" id="architecture"><span class="label">design</span><h2>Architecture</h2>
@@ -474,7 +474,7 @@ details.more .scroll{padding:0 12px 10px}
           <div><b>pandas</b><span>CSV and JSON reports</span></div>
           <div><b>Streamlit + Plotly</b><span>monitoring dashboard</span></div>
           <div><b>pytest, pytest-html, ruff</b><span>tests, reports, code quality</span></div>
-          
+          <div><b>GitHub Actions</b><span>CI on Ubuntu and Windows</span></div>
         </div>
       </section>
       <section class="cs-sec" id="workflow"><span class="label">behaviour</span><h2>Workflow design: how failures are handled</h2>
@@ -507,7 +507,19 @@ details.more .scroll{padding:0 12px 10px}
           <thead><tr><th>Level</th><th>Test file</th><th class="n">Tests</th><th class="n">Passed</th><th class="n">Failed</th></tr></thead>
           <tbody><tr><td>e2e</td><td><code>test_dashboard.py</code></td><td class="n">12</td><td class="n">12</td><td class="n">0</td></tr><tr><td>e2e</td><td><code>test_end_to_end.py</code></td><td class="n">15</td><td class="n">15</td><td class="n">0</td></tr><tr><td>integration</td><td><code>test_api_integration.py</code></td><td class="n">23</td><td class="n">23</td><td class="n">0</td></tr><tr><td>integration</td><td><code>test_database.py</code></td><td class="n">11</td><td class="n">11</td><td class="n">0</td></tr><tr><td>integration</td><td><code>test_reporting.py</code></td><td class="n">5</td><td class="n">5</td><td class="n">0</td></tr><tr><td>integration</td><td><code>test_workflow.py</code></td><td class="n">24</td><td class="n">24</td><td class="n">0</td></tr><tr><td>unit</td><td><code>test_api_client.py</code></td><td class="n">27</td><td class="n">27</td><td class="n">0</td></tr><tr><td>unit</td><td><code>test_config.py</code></td><td class="n">4</td><td class="n">4</td><td class="n">0</td></tr><tr><td>unit</td><td><code>test_ingestion.py</code></td><td class="n">24</td><td class="n">24</td><td class="n">0</td></tr><tr><td>unit</td><td><code>test_retry.py</code></td><td class="n">14</td><td class="n">14</td><td class="n">0</td></tr><tr><td>unit</td><td><code>test_validation.py</code></td><td class="n">107</td><td class="n">107</td><td class="n">0</td></tr><tr><td></td><td><b>Total</b></td><td class="n">266</td><td class="n">266</td><td class="n">0</td></tr></tbody>
         </table></div>
-        <p>The suite also passes on a fresh Python 3.10 install.</p>
+        <h3 style="margin-top:22px">GitHub Actions</h3>
+        <p>Every push and pull request to <code>main</code> runs a lint job (ruff), then the full suite, a run of the 195-row sample and the 13 database checks, on Ubuntu and Windows with Python 3.10 and 3.12. The workflow has read-only permissions and needs no secrets. Results of the first run, read from the job logs:</p>
+        <div class="scroll"><table class="tbl">
+          <thead><tr><th>Job</th><th>Tests</th><th>Sample run</th><th>DB checks</th><th>Result</th></tr></thead>
+          <tbody>
+            <tr><td>Code quality (ruff)</td><td>–</td><td>–</td><td>–</td><td><span class="state done">passed</span></td></tr>
+            <tr><td>Ubuntu · Python 3.10</td><td>266 passed</td><td>144 / 6 / 45</td><td>13 / 13</td><td><span class="state done">passed</span></td></tr>
+            <tr><td>Ubuntu · Python 3.12</td><td>266 passed</td><td>144 / 6 / 45</td><td>13 / 13</td><td><span class="state done">passed</span></td></tr>
+            <tr><td>Windows · Python 3.10</td><td>266 passed</td><td>144 / 6 / 45</td><td>13 / 13</td><td><span class="state done">passed</span></td></tr>
+            <tr><td>Windows · Python 3.12</td><td>266 passed</td><td>144 / 6 / 45</td><td>13 / 13</td><td><span class="state done">passed</span></td></tr>
+          </tbody>
+        </table></div>
+        <p>Sample run columns: succeeded / failed / rejected. <a href="https://github.com/chrieoenga-ship-it/workflow-automation-qa/actions/runs/46212504446" target="_blank" rel="noopener">Open the workflow run on GitHub</a>.</p>
         <div class="shots" style="margin-top:16px"><figure><img src="workflow-automation-evidence/pytest-report.jpg" alt="pytest-html report: 266 passed, 0 failed" loading="lazy"><figcaption>pytest-html report: 266 passed, 0 failed</figcaption></figure></div>
       </section>
       <section class="cs-sec" id="results"><span class="label">what it produced</span><h2>Actual results</h2>
