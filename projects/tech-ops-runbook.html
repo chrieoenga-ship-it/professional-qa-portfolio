@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>System diagnostic script and runbook · Chrie Papi</title>
-<meta name="description" content="A Python script that gathers system health information, paired with a step-by-step runbook for common faults.">
+<meta name="description" content="A cross-platform Python health-check tool with 17 checks routed to 10 decision-tree runbooks, redacted reports, and real results from Windows, Ubuntu and macOS, verified by 152 tests in CI.">
 <meta name="theme-color" content="#0A0A0B">
 <meta property="og:title" content="System diagnostic script and runbook · Chrie Papi">
-<meta property="og:description" content="A Python script that gathers system health information, paired with a step-by-step runbook for common faults.">
+<meta property="og:description" content="A cross-platform Python health-check tool with 17 checks routed to 10 decision-tree runbooks, redacted reports, and real results from Windows, Ubuntu and macOS, verified by 152 tests in CI.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="../assets/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -385,6 +385,15 @@ details.more .scroll{padding:0 12px 10px}
 .cs-sec ul + .figs{margin-top:22px}
 
 </style>
+<style>
+/* page-specific: screenshots at natural size */
+.shots{display:grid;gap:16px;grid-template-columns:1fr}
+@media(min-width:900px){.shots.two{grid-template-columns:1fr 1fr}}
+.shots figure img{width:100%;height:auto;display:block;background:#0A0A0B;border-bottom:1px solid var(--line)}
+.flow{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:18px 0}
+.flow div{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--card)}
+.flow b{display:block;font-size:.95rem;margin-bottom:4px}.flow span{font-size:.85rem;opacity:.8}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -407,26 +416,155 @@ details.more .scroll{padding:0 12px 10px}
   <div class="wrap">
     <nav class="crumbs reveal" aria-label="Breadcrumb"><a href="../index.html">home</a><span>/</span><a href="../index.html#work">work</a><span>/</span><span>07</span></nav>
     <h1 class="reveal d1">System diagnostic script and runbook</h1>
-    <p class="lede reveal d2">A Python script that gathers system health information, paired with a step-by-step runbook for common faults.</p>
+    <p class="lede reveal d2">A cross-platform Python tool that checks a computer's health in about a second and routes every problem it finds to a step-by-step runbook. It produces the same report on Windows, Linux and macOS, hides personal details by default, and was tested on three real operating systems. Those real runs exposed three defects that unit tests had missed.</p>
     <div class="cs-meta reveal d3">
       <div><small>project</small><b>07 of 07</b></div>
       <div><small>area</small><b>Technical operations and troubleshooting</b></div>
-      <div><small>status</small><b class="state">planned</b></div>
-      <div><small>main tools</small><b>Python, psutil, Command line</b></div>
+      <div><small>status</small><b class="state done">complete · 152/152 tests passed</b></div>
+      <div><small>main tools</small><b>Python, psutil, pytest, GitHub Actions, Markdown, Mermaid</b></div>
     </div>
-    <div class="notice reveal d3"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg><span>This case study is currently a project plan. The results, screenshots and source code will be added once the work is complete. Nothing on this page is presented as finished.</span></div>
+    <div class="stats reveal d3">
+      <div><b>17 → 10</b><span>health checks, each mapped to one of 10 runbooks</span></div>
+      <div><b>3</b><span>real operating systems diagnosed: Windows, Ubuntu, macOS</span></div>
+      <div><b>152</b><span>tests passing on 3 OSes × Python 3.10 and 3.12</span></div>
+      <div><b>8</b><span>defects found and fixed, 3 of them by running on real machines</span></div>
+    </div>
+    <div class="notice reveal d3"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg><span><b>About the evidence:</b> the real-machine reports come from GitHub-hosted virtual machines (Windows Server 2025, Ubuntu and macOS arm64) running the tool in CI. They are kept unedited in the repository. The fault screenshots use simulated scenario files, and every one of those reports is labelled "SIMULATED scenario". The tool was also tried on my own Windows laptop: it has no Python installed, which exposed a launcher defect (DEF-01), so that machine has no report of its own yet. Terminal images are captured command output rendered as images.</span></div>
   </div>
 </section>
 <div class="wrap">
   <div class="cs-body">
-    <nav class="toc" aria-label="On this page"><a href="#overview">Overview</a><a href="#objectives">Objectives</a><a href="#approach">Approach</a><a href="#tools">Tools</a><a href="#deliverables">Deliverables</a><a href="#status">Status</a></nav>
+    <nav class="toc" aria-label="On this page"><a href="#overview">Overview</a><a href="#problem">Problem</a><a href="#objectives">Objectives</a><a href="#architecture">Architecture</a><a href="#checks">Checks and thresholds</a><a href="#runbooks">Runbooks</a><a href="#results">Real-machine results</a><a href="#scenarios">Fault scenarios</a><a href="#privacy">Privacy and safety</a><a href="#defects">Defects found</a><a href="#tests">Tests and CI</a><a href="#lessons">Lessons learned</a><a href="#limits">Limitations</a><a href="#repo">Repository</a></nav>
     <div>
-      <section class="cs-sec" id="overview"><span class="label">the problem</span><h2>Overview</h2><p>Common computer problems such as slow performance, full disks, network issues and failing updates get handled differently every time. Information is collected inconsistently, so diagnosis takes longer than it should.</p><p>The script will be run on real machines available to me, and its genuine output will be shown. The runbook covers common, general problems and is not tied to any employer.</p></section>
-      <section class="cs-sec" id="objectives"><span class="label">goals</span><h2>Objectives</h2><ul><li>Collect key system information in one consistent report</li><li>Flag common warning signs automatically</li><li>Give a clear, repeatable troubleshooting path for frequent problems</li><li>Document each fix in plain language</li></ul></section>
-      <section class="cs-sec" id="approach"><span class="label">method</span><h2>Planned approach</h2><ul><li>List the most common device and software problems</li><li>Write a Python script reporting OS, CPU, memory, disk, network and processes</li><li>Add threshold checks that flag likely problems</li><li>Build decision-tree runbooks for each problem type</li><li>Test the script on available machines and capture the real output</li><li>Write a short guide on using the two together</li></ul></section>
-      <section class="cs-sec" id="tools"><span class="label">stack</span><h2>Tools</h2><div class="tags" style="display:flex;flex-wrap:wrap;gap:8px"><span class="tag">Python</span><span class="tag">psutil</span><span class="tag">Command line</span><span class="tag">Markdown</span></div></section>
-      <section class="cs-sec" id="deliverables"><span class="label">outputs</span><h2>Deliverables</h2><div class="deliv"><div><b>Diagnostic script</b><span>Cross-platform Python tool</span></div><div><b>Sample reports</b><span>Real output from test machines</span></div><div><b>Runbook</b><span>Decision trees for common faults</span></div><div><b>Fix log template</b><span>For consistent documentation</span></div><div><b>User guide</b><span>How to run and read the report</span></div></div></section>
-      <section class="cs-sec" id="status"><span class="label">progress</span><h2>Status</h2><p>This project is planned and hasn't been carried out yet. Results, screenshots and source code will be added here once the work is complete. Nothing on this page is presented as finished.</p></section>
+      <section class="cs-sec" id="overview"><span class="label">at a glance</span><h2>Project overview</h2>
+        <p><code>sysdiag</code> collects operating system, CPU, load, memory, swap, disk, network, process, uptime, pending-restart, battery and temperature data with <code>psutil</code> and the standard library. It grades each value against thresholds in a JSON file and prints a short report. The report says what is wrong, how serious it is, and which runbook to follow. The same report can be saved as JSON, Markdown and HTML, and the exit code (0 OK, 1 warning, 2 critical, 3 tool error) lets scripts react to it.</p>
+        <p>Ten Markdown runbooks turn a finding into a fix. Each has symptoms, a quick check, a decision tree (also rendered as a diagram), steps from safe to drastic, escalation criteria and a verification step. A fix-log template records what was done. Double-clicking <code>run_diagnostic.bat</code> on Windows, or running <code>run_diagnostic.sh</code> on Linux and macOS, sets everything up and saves a report, so a non-technical user can run it.</p>
+      </section>
+      <section class="cs-sec" id="problem"><span class="label">the problem</span><h2>Problem statement</h2>
+        <p>Everyday computer problems, such as a slow machine, a full disk, no internet or failing updates, tend to be handled differently every time. Whoever helps first has to ask what system it is, how full the disk is and when it was last restarted, and the answers are often guesses. Fixes depend on memory and are rarely written down, so the same problem takes just as long the next time.</p>
+      </section>
+      <section class="cs-sec" id="objectives"><span class="label">goals</span><h2>Objectives</h2>
+        <ul>
+          <li>Collect the key health facts in one consistent report on Windows, Linux and macOS</li>
+          <li>Flag likely problems automatically with documented, adjustable thresholds</li>
+          <li>Send each problem to a repeatable, step-by-step troubleshooting path</li>
+          <li>Keep personal details (host name, user name, IP and MAC addresses) out of reports by default</li>
+          <li>Never change the system: read-only checks, no administrator rights, no installs</li>
+          <li>Prove it on real machines and record what those runs reveal</li>
+        </ul>
+      </section>
+      <section class="cs-sec" id="architecture"><span class="label">design</span><h2>Architecture</h2>
+        <div class="flow">
+          <div><b>1 · Collect</b><span>psutil + standard library; each section fails on its own without stopping the run</span></div>
+          <div><b>2 · Redact</b><span>host alias, &lt;user&gt;, masked IPv4 and MAC; whole-word replacement only</span></div>
+          <div><b>3 · Evaluate</b><span>17 checks graded OK / WARN / CRIT / INFO against config/thresholds.json</span></div>
+          <div><b>4 · Route</b><span>every finding names its runbook (RB-01 to RB-10)</span></div>
+          <div><b>5 · Report</b><span>console, JSON, Markdown, HTML; exit code 0 / 1 / 2 / 3</span></div>
+        </div>
+        <p>The command-line interface has four commands: <code>run</code> diagnoses this machine, <code>check</code> re-evaluates a saved report or a scenario file, <code>checks</code> lists the checks, and <code>runbook</code> prints a runbook. Collection and evaluation are separate, so a saved snapshot can be graded again with different thresholds, and the fault scenarios use exactly the same code path as a live run.</p>
+      </section>
+      <section class="cs-sec" id="checks"><span class="label">rules</span><h2>Checks and thresholds</h2>
+        <div class="scroll"><table class="tbl">
+          <thead><tr><th>Check</th><th>What it looks at</th><th>Warning / critical</th><th>Runbook</th></tr></thead>
+          <tbody>
+            <tr><td>CPU-001 / CPU-002</td><td>CPU use over a 1 s sample; 1-minute load per core</td><td>85 / 95 %; 1.5 / 3.0 per core</td><td>RB-06 High CPU</td></tr>
+            <tr><td>MEM-001 / MEM-002</td><td>Memory and swap use</td><td>85 / 95 %; 50 / 80 %</td><td>RB-05 High memory</td></tr>
+            <tr><td>DSK-001 / DSK-002</td><td>Space used per writable volume; free space (volumes of 32 GB or more)</td><td>85 / 95 %; 10 / 2 GB free</td><td>RB-02 Disk almost full</td></tr>
+            <tr><td>NET-001 / NET-003</td><td>Active interface with an address; TCP connection to example.com:443</td><td>none / no connection</td><td>RB-03 No network</td></tr>
+            <tr><td>NET-002</td><td>DNS resolution time</td><td>500 ms / fails</td><td>RB-04 DNS</td></tr>
+            <tr><td>PRC-001 / PRC-002 / PRC-003</td><td>Largest process by memory and CPU; zombie processes</td><td>30 / 60 %; 80 %; 1 / 20</td><td>RB-05, RB-06</td></tr>
+            <tr><td>SYS-001 / SYS-002</td><td>Days since restart; restart pending (Windows registry, Debian/Ubuntu flag)</td><td>14 / 45 days; pending</td><td>RB-01, RB-07</td></tr>
+            <tr><td>BAT-001 / TMP-001</td><td>Battery charge when unplugged; hottest sensor</td><td>20 / 10 %; 85 / 95 °C</td><td>RB-09, RB-10</td></tr>
+            <tr><td>SYS-003</td><td>Sections that could not be collected</td><td>any missing</td><td>RB-01</td></tr>
+          </tbody>
+        </table></div>
+        <p>Missing data is never treated as healthy. A machine without a battery or temperature sensors gets INFO, not OK, and a section that fails to collect shows as UNKNOWN. Read-only volumes are listed for information but not graded, because nothing can be written to them.</p>
+        <div class="shots" style="margin-top:16px"><figure><img src="tech-ops-runbook-evidence/checks-list.jpg" alt="python -m sysdiag checks: the 17 checks and their runbooks" loading="lazy"><figcaption><code>python -m sysdiag checks</code>: the 17 checks and their runbooks</figcaption></figure></div>
+      </section>
+      <section class="cs-sec" id="runbooks"><span class="label">procedures</span><h2>Runbooks</h2>
+        <p>The ten runbooks are RB-01 slow computer, RB-02 disk almost full, RB-03 no network, RB-04 DNS, RB-05 high memory, RB-06 high CPU, RB-07 updates and restarts, RB-08 application crashes, RB-09 battery and power, and RB-10 overheating. Every one has the same sections, so a reader always knows where to look. Steps go from safe and reversible to drastic, and each runbook says when to stop and escalate instead of continuing. Tests read the runbooks themselves: they check that every section exists, every check points to an existing runbook, and every decision in every tree has both a Yes and a No branch. That last test found two missing branches (DEF-03, DEF-04).</p>
+        <div class="shots two"><figure><img src="tech-ops-runbook-evidence/rb-02-disk-almost-full.jpg" alt="Decision tree for RB-02 Disk almost full" loading="lazy"><figcaption>RB-02 Disk almost full: decision tree</figcaption></figure><figure><img src="tech-ops-runbook-evidence/rb-03-no-network.jpg" alt="Decision tree for RB-03 No network or no internet" loading="lazy"><figcaption>RB-03 No network or no internet: decision tree</figcaption></figure></div>
+      </section>
+      <section class="cs-sec" id="results"><span class="label">what it found</span><h2>Real-machine results</h2>
+        <p>Every push runs the tool on three GitHub-hosted machines. These results are from <a href="https://github.com/chrieoenga-ship-it/system-diagnostic-runbook/actions/runs/46250311191" target="_blank" rel="noopener">CI run 46250311191</a> on 29 November 2026. The redacted reports are stored unedited in the repository.</p>
+        <div class="scroll"><table class="tbl">
+          <thead><tr><th>Machine</th><th>Overall</th><th>Counts</th><th>Notable findings</th></tr></thead>
+          <tbody>
+            <tr><td>Windows Server 2025 · 4 cores · 16 GB</td><td><span class="state done">OK · exit 0</span></td><td class="n">15 OK · 4 info</td><td>C: 82.4 % used (26.38 GB free); DNS 14 ms; no restart pending</td></tr>
+            <tr><td>Ubuntu, kernel 7.0 · 4 cores · 15.6 GB</td><td><span class="state done">OK · exit 0</span></td><td class="n">17 OK · 2 info</td><td>Load 0.15 per core; <code>/</code>, <code>/boot</code>, <code>/boot/efi</code> checked; 0 zombies of 171 processes</td></tr>
+            <tr><td>macOS 26 arm64 · 3 cores · 7 GB</td><td><span class="state">CRIT · exit 2</span></td><td class="n">11 OK · 1 warn · 1 crit · 5 info</td><td>CPU 87.6 %; 1-minute load 97.94 on 3 cores → RB-06; Data volume 68 % used</td></tr>
+          </tbody>
+        </table></div>
+        <p>The macOS result is a genuine condition, not a false alarm. The runner had just booted and was indexing its disk; the same check fired on the earlier run with a load of 25.04. RB-06 starts by asking for a second run two minutes later, which is the right response to a short-lived spike like this.</p>
+        <div class="shots" style="margin-top:16px"><figure><img src="tech-ops-runbook-evidence/ci-windows-runner.jpg" alt="Real report from the Windows Server 2025 CI runner" loading="lazy"><figcaption>Real report: Windows Server 2025 runner, overall OK</figcaption></figure><figure><img src="tech-ops-runbook-evidence/ci-macos-runner.jpg" alt="Real report from the macOS arm64 CI runner showing a CPU load critical finding" loading="lazy"><figcaption>Real report: macOS arm64 runner, high CPU load routed to RB-06</figcaption></figure></div>
+      </section>
+      <section class="cs-sec" id="scenarios"><span class="label">simulated faults</span><h2>Fault scenarios</h2>
+        <p>Healthy CI machines don't show most faults, so eleven scenario files describe broken machines: a full disk, memory pressure, no network, a DNS failure, slow DNS, a runaway process, a pending restart, a low battery with overheating, a partial collection, a busy Linux server and a healthy baseline. <code>scenarios/expected.json</code> records the exact status every check must give for each one, and a test compares all eleven against it. CI also checks that the full-disk scenario exits with code 2 and points to RB-02.</p>
+        <div class="shots two"><figure><img src="tech-ops-runbook-evidence/scenario-memory-pressure.jpg" alt="Simulated memory-pressure scenario routed to RB-05" loading="lazy"><figcaption>Simulated: memory pressure → RB-05</figcaption></figure><figure><img src="tech-ops-runbook-evidence/scenario-network-down.jpg" alt="Simulated network-down scenario routed to RB-03" loading="lazy"><figcaption>Simulated: network down → RB-03</figcaption></figure></div>
+      </section>
+      <section class="cs-sec" id="privacy"><span class="label">safe by design</span><h2>Privacy and safety</h2>
+        <ul>
+          <li>Reports are redacted by default. The host name becomes a stable alias such as <code>host-fc1c6659</code>, the login name becomes <code>&lt;user&gt;</code>, and IPv4 and MAC addresses are masked. <code>--no-redact</code> exists for private use.</li>
+          <li>Replacements match whole words, so a login called "user" can't corrupt <code>C:\Users</code> (DEF-05). Process names are never changed (DEF-07).</li>
+          <li>A test collects a real snapshot and asserts that none of the machine's real identifiers appear anywhere in it.</li>
+          <li>The tool only reads. It needs no administrator rights, installs nothing system-wide, and the only network traffic is one DNS lookup and one TCP connection, which <code>--no-network</code> turns off.</li>
+        </ul>
+      </section>
+      <section class="cs-sec" id="defects"><span class="label">quality</span><h2>Defects found</h2>
+        <div class="scroll"><table class="tbl">
+          <thead><tr><th>ID</th><th>Found by</th><th>Problem</th><th>Fix</th></tr></thead>
+          <tbody>
+            <tr><td>DEF-01</td><td>Real run, my Windows laptop</td><td>The launcher accepted Windows' Microsoft Store <code>python</code> shortcut as a real Python and failed with a confusing path error</td><td>Each candidate must run and report 3.10+; otherwise clear install instructions and exit code 3</td></tr>
+            <tr><td>DEF-02</td><td>First Linux run</td><td>Small read-only application images raised disk warnings</td><td>Read-only volumes reported as INFO</td></tr>
+            <tr><td>DEF-03 / 04</td><td>Runbook tests, diagram review</td><td>Decision trees in RB-03 and RB-02 had a question with only a Yes branch</td><td>No branches added; test enforces both</td></tr>
+            <tr><td>DEF-05</td><td>Design review</td><td>Plain text redaction of "user" would also alter "Users" and "username"</td><td>Whole-word matching</td></tr>
+            <tr><td>DEF-06</td><td>Code review</td><td>Redirected output on Windows (cp1252) crashes on ≥ and °C</td><td>UTF-8 output; verified in the Windows CI job</td></tr>
+            <tr><td>DEF-07</td><td>Real run, Ubuntu runner</td><td>Login name <code>runner</code> turned the process <code>Runner.Worker</code> into <code>&lt;user&gt;.Worker</code></td><td>Process names restored after redaction</td></tr>
+            <tr><td>DEF-08</td><td>Real run, macOS runner</td><td>The filter skipped every <code>/System/Volumes/…</code> mount, so the macOS data volume was never checked</td><td>Keep <code>/System/Volumes/Data</code>; skip only system and asset mounts</td></tr>
+          </tbody>
+        </table></div>
+        <p>DEF-01, DEF-07 and DEF-08 were found only by running the tool on real machines. The fixes were confirmed by the next CI run: <code>Runner.Worker</code> appears correctly and the macOS Data volume is graded.</p>
+      </section>
+      <section class="cs-sec" id="tests"><span class="label">verification</span><h2>Tests and continuous integration</h2>
+        <div class="scroll"><table class="tbl">
+          <thead><tr><th>File</th><th>Covers</th><th class="n">Tests</th></tr></thead>
+          <tbody><tr><td style="white-space:nowrap"><code>test_checks.py</code></td><td>threshold boundaries, every check's edge cases, the 11-scenario oracle</td><td class="n">41</td></tr><tr><td style="white-space:nowrap"><code>test_collectors.py</code></td><td>a real collection, refused ports, unresolvable names, failing sections, mount filtering</td><td class="n">25</td></tr><tr><td style="white-space:nowrap"><code>test_config_and_runbooks.py</code></td><td>config validation; runbook structure, references and decision-tree branches</td><td class="n">43</td></tr><tr><td style="white-space:nowrap"><code>test_redact.py</code></td><td>IP, MAC, user and host masking; whole words; process names; no leaks in a real snapshot</td><td class="n">19</td></tr><tr><td style="white-space:nowrap"><code>test_report_and_cli.py</code></td><td>all four formats, HTML escaping, every command and exit code</td><td class="n">24</td></tr><tr><td></td><td><b>Total</b></td><td class="n">152</td></tr></tbody>
+        </table></div>
+        <h3 style="margin-top:22px">GitHub Actions</h3>
+        <p>The workflow runs on every push and pull request to <code>main</code>, with read-only permissions and no secrets. It runs ruff, then the test suite on Ubuntu, Windows and macOS with Python 3.10 and 3.12, then the diagnose job on all three systems. Results read from the job logs:</p>
+        <div class="scroll"><table class="tbl">
+          <thead><tr><th>Job</th><th>Log result</th><th>Result</th></tr></thead>
+          <tbody><tr><td>Lint (ruff)</td><td>All checks passed!</td><td><span class="state done">passed</span></td></tr><tr><td>Ubuntu · Python 3.10 / 3.12</td><td>152 passed in 1.08 s / 1.17 s</td><td><span class="state done">passed</span></td></tr><tr><td>Windows · Python 3.10 / 3.12</td><td>152 passed in 3.75 s / 4.01 s</td><td><span class="state done">passed</span></td></tr><tr><td>macOS · Python 3.10 / 3.12</td><td>152 passed in 1.39 s / 1.84 s</td><td><span class="state done">passed</span></td></tr><tr><td>Diagnose · Windows, Ubuntu, macOS</td><td>reports printed and uploaded; full-disk scenario exits 2 → RB-02</td><td><span class="state done">passed</span></td></tr></tbody>
+        </table></div>
+        <p><a href="https://github.com/chrieoenga-ship-it/system-diagnostic-runbook/actions/runs/46250311191" target="_blank" rel="noopener">Open the workflow run on GitHub</a>.</p>
+        <div class="shots" style="margin-top:16px"><figure><img src="tech-ops-runbook-evidence/tests-and-lint.jpg" alt="Local run: pytest and ruff" loading="lazy"><figcaption>Local run: pytest and ruff</figcaption></figure></div>
+      </section>
+      <section class="cs-sec" id="lessons"><span class="label">takeaways</span><h2>Lessons learned</h2>
+        <ul>
+          <li>Real machines find what fixtures don't. A mocked macOS disk list looked fine; a real Mac showed the data volume had never been checked.</li>
+          <li>"No data" is not "healthy". Reporting a missing sensor as INFO and a failed section as UNKNOWN keeps the summary honest.</li>
+          <li>Test the documentation too. A runbook decision without a No branch is a dead end for the person following it, and a simple test caught two.</li>
+          <li>Privacy features need their own tests. Redaction that is too eager breaks the report just as surely as redaction that leaks.</li>
+        </ul>
+      </section>
+      <section class="cs-sec" id="limits"><span class="label">honest scope</span><h2>Limitations</h2>
+        <ul>
+          <li>The real-machine evidence comes from CI virtual machines. My own laptop needs Python installed before it can produce a report.</li>
+          <li>Temperature is only available where the operating system exposes sensors, mainly on Linux.</li>
+          <li>The pending-restart check covers Windows and Debian/Ubuntu only.</li>
+          <li>One 1-second CPU sample can catch a short spike; RB-06 asks for a second run before acting.</li>
+          <li>The runbooks cover common faults on personal computers. They don't replace vendor support or company policy.</li>
+        </ul>
+      </section>
+      <section class="cs-sec" id="repo"><span class="label">read more</span><h2>GitHub repository</h2>
+        <p>The repository contains the tool's source, the thresholds file, the ten runbooks with their diagrams, the fix-log template, the user guide, the architecture notes, the defect log, the eleven scenarios with their oracle, the real sample reports, the 152 tests and the CI workflow.</p>
+        <div class="doclinks">
+          <a class="btn primary" href="https://github.com/chrieoenga-ship-it/system-diagnostic-runbook" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg> View the repository on GitHub</a>
+          <a class="btn" href="https://github.com/chrieoenga-ship-it/system-diagnostic-runbook/blob/main/runbooks/README.md" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z"/><path d="M9 13h6M9 17h6"/></svg> Read the runbooks</a>
+          <a class="btn" href="https://github.com/chrieoenga-ship-it/system-diagnostic-runbook/blob/main/reports/samples/ci-macos.md" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z"/><path d="M9 13h6M9 17h6"/></svg> See a real report</a>
+          <a class="btn" href="https://github.com/chrieoenga-ship-it/system-diagnostic-runbook/blob/main/docs/user_guide.md" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z"/><path d="M9 13h6M9 17h6"/></svg> User guide</a>
+        </div>
+      </section>
     </div>
   </div>
   <nav class="pager" aria-label="More projects">
