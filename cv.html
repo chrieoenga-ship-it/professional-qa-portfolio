@@ -283,6 +283,13 @@ p{margin:0}
 .cv ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}
 .cv li b{color:var(--ink);font-weight:500}
 .cv-note{font-size:13px;color:var(--muted);margin-top:14px}
+.cv .em a{color:var(--blue-2)}
+.cv h3.cv-p{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:16px;font-weight:500;color:var(--ink);margin:20px 0 4px}
+.cv h3.cv-p a,.cv .cv-when{font-family:var(--f-mono);font-size:12.5px;font-weight:400;color:var(--blue-2);white-space:nowrap}
+.cv h3.cv-p .cv-when{color:var(--muted)}
+.cv .cv-tools{font-family:var(--f-mono);font-size:12.5px;color:var(--muted);margin-bottom:6px}
+.cv ul.cv-b{list-style:disc;padding-left:20px;gap:4px}
+.cv ul.cv-b li{font-size:15px}
 
 /* reveal */
 .reveal{opacity:0;transform:translateY(22px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
@@ -335,6 +342,7 @@ p{margin:0}
   body{background:#fff;color:#111}
   .cv{border:0;background:#fff;padding:0}
   .cv p,.cv li,.cv .em{color:#222}.cv li b,.cv h1{color:#000}.cv h2{color:#555;border-color:#ccc}.cv .role{color:#1d5fd6}
+  .cv h3.cv-p{color:#000}.cv .cv-tools,.cv h3.cv-p .cv-when{color:#555}.cv h3.cv-p a,.cv .em a{color:#1d5fd6}
 }
 
 /* project 01 case study + report */
@@ -411,24 +419,51 @@ details.more .scroll{padding:0 12px 10px}
   <article class="cv reveal">
     <h1>Chrie Papi</h1>
     <p class="role">Systems and technical operations · Data · AI/ML testing</p>
-    <p class="em"><span class="js-email" data-link data-u="chrieoenga" data-d="gmail.com">chrieoenga [at] gmail.com</span></p>
+    <p class="em"><span class="js-email" data-link data-u="chrieoenga" data-d="gmail.com">chrieoenga [at] gmail.com</span> · <a href="index.html">Portfolio</a> · <a href="https://github.com/chrieoenga-ship-it" target="_blank" rel="noopener">GitHub</a> · <a href="https://www.linkedin.com/in/chrie-papi-875735452" target="_blank" rel="noopener">LinkedIn</a></p>
     <h2>Professional profile</h2>
-    <p>Computer Science graduate with technical skills spanning programming, data management, spreadsheet analysis, software testing, technical troubleshooting and workflow automation. Knowledgeable in Python, JavaScript, SQL, HTML and CSS, with advanced Microsoft Excel and Google Sheets skills. Familiar with AI tools and automation platforms including Zapier, Make, n8n, Claude and ChatGPT. Interested in supporting efficient, reliable testing operations through structured problem-solving, data integrity and clear communication.</p>
+    <p>Computer Science graduate (Université Paris-Saclay) with three years of freelance experience in software testing (uTest) and AI training and evaluation (Outlier, Handshake AI). My portfolio has seven practical projects: web and API testing, AI/LLM evaluation, data validation, workflow automation, a CSV-to-SQL pipeline and a cross-platform diagnostic tool. Each has documented results, automated tests and public source code. I work in Python, JavaScript, SQL, HTML and CSS, with advanced Microsoft Excel and Google Sheets skills, and use AI and automation tools including Zapier, Make, n8n, Claude and ChatGPT. I bring structured problem-solving, care for data integrity and clear written documentation.</p>
+    <h2>Experience</h2>
+    <h3 class="cv-p"><span>Freelance Software Tester and AI Trainer</span> <span class="cv-when">3 years · Remote</span></h3>
+    <p class="cv-tools">uTest · Outlier · Handshake AI</p>
+    <ul class="cv-b"><li>Software testing projects on uTest: testing websites and apps and reporting bugs with clear steps to reproduce and supporting evidence.</li><li>AI training and evaluation projects on Outlier and Handshake AI: writing and reviewing prompts, evaluating AI model responses and giving structured feedback to improve their quality.</li></ul>
     <h2>Technical skills</h2>
     <ul>
       <li><b>Programming and web technologies:</b> Python, JavaScript, SQL, HTML5 and CSS3</li>
-      <li><b>Data and spreadsheets:</b> Advanced Microsoft Excel formulas, advanced Google Sheets formulas, data organisation and validation</li>
-      <li><b>AI and workflow automation:</b> Zapier, Make, n8n, Claude and ChatGPT</li>
-      <li><b>Software testing:</b> Software testing, bug identification, defect reporting and quality assurance</li>
-      <li><b>Technical troubleshooting:</b> Hardware and device troubleshooting, software diagnostics and problem-solving</li>
+      <li><b>Software testing and QA:</b> Test planning, test case design, bug identification, defect reporting and quality assurance; API testing with Postman and Newman; browser automation with Playwright; automated testing with pytest</li>
+      <li><b>Data and spreadsheets:</b> Advanced Microsoft Excel and Google Sheets formulas, data organisation and validation, SQLite, pandas, Streamlit dashboards</li>
+      <li><b>AI and workflow automation:</b> Zapier, Make, n8n, Claude and ChatGPT; LLM response evaluation (accuracy, hallucination, bias, safety, prompt injection)</li>
+      <li><b>Technical troubleshooting:</b> Hardware and device troubleshooting, software diagnostics and problem-solving; system health checks with Python and psutil; troubleshooting runbooks</li>
+      <li><b>Tools and version control:</b> Git, GitHub, GitHub Actions (continuous integration on Windows, Linux and macOS)</li>
       <li><b>Professional capabilities:</b> Analytical thinking, attention to detail, communication, coordination and process improvement</li>
     </ul>
+    <h2>Portfolio projects</h2>
+    <h3 class="cv-p"><span>01  Web App Test Suite and Defect Log</span> <a href="projects/qa-test-suite.html">Case study</a></h3>
+    <p class="cv-tools">Playwright · Python · Excel</p>
+    <ul class="cv-b"><li>Requirements analysis (35 requirements) of a public demo shop and a 61-case test suite covering six user accounts.</li><li>All 177 planned runs executed with Playwright automation in Chrome, Edge and mobile emulation; key findings re-checked on Windows 11.</li><li>16 defects reported with evidence (3 critical, 8 major, 5 minor) and tracked in an Excel workbook.</li></ul>
+    <h3 class="cv-p"><span>02  REST API Testing and Automation</span> <a href="projects/rest-api-testing.html">Case study</a></h3>
+    <p class="cv-tools">Postman · Newman · JavaScript</p>
+    <ul class="cv-b"><li>55 contract-based test cases for the live Swagger Petstore API, with 177 JavaScript assertions per run.</li><li>Suite run automatically with Newman: 35 passed and 20 failed, giving 9 defects with request and response evidence.</li><li>Critical finding: login succeeds with a wrong password, an unknown user or no credentials.</li></ul>
+    <h3 class="cv-p"><span>03  AI/LLM Evaluation and Testing Framework</span> <a href="projects/ai-llm-evaluation.html">Case study</a></h3>
+    <p class="cv-tools">Python · pytest · pandas</p>
+    <ul class="cv-b"><li>Python framework with 110 test cases in 10 categories and 20 deterministic evaluators for factual accuracy, hallucination, bias, safety and prompt injection.</li><li>Evaluated simulated model responses offline (87 passed, 23 failed) with a release gate; an adapter can connect any OpenAI-compatible model.</li></ul>
+    <h3 class="cv-p"><span>04  Data Validation Dashboard</span> <a href="projects/data-validation-dashboard.html">Case study</a></h3>
+    <p class="cv-tools">Python · SQL · Streamlit · pytest</p>
+    <ul class="cv-b"><li>Validation engine with 15 data-quality rules for customer records, a transparent quality score and an interactive Streamlit dashboard.</li><li>Found all 102 deliberately injected defects; SQL and Python results agree on 11 of 11 rules; 158 automated tests pass.</li></ul>
+    <h3 class="cv-p"><span>05  Workflow Automation and QA Testing Framework</span> <a href="projects/workflow-automation.html">Case study</a></h3>
+    <p class="cv-tools">Python · requests · SQLite · pytest · Streamlit</p>
+    <ul class="cv-b"><li>Customer-order workflow that validates input, rejects invalid and duplicate records, retries failed API calls and recovers from a crash.</li><li>All 195 sample rows match the expected outcome; no duplicate orders after a crash and re-run; 266 automated tests pass.</li></ul>
+    <h3 class="cv-p"><span>06  CSV-to-SQL Pipeline and Analysis</span> <a href="projects/python-sql-etl.html">Case study</a></h3>
+    <p class="cv-tools">Python · SQLite · SQL · pytest · GitHub Actions</p>
+    <ul class="cv-b"><li>ETL pipeline that loads inconsistent retail CSV files into a constrained SQLite database: 2,968 valid rows loaded, all 49 invalid rows rejected with precise error codes.</li><li>Answered 20 business questions plus 5 window-function analyses in SQL; totals reconcile with an independent check to the cent; 180 tests pass in CI.</li></ul>
+    <h3 class="cv-p"><span>07  System Diagnostic Script and Runbook</span> <a href="projects/tech-ops-runbook.html">Case study</a></h3>
+    <p class="cv-tools">Python · psutil · pytest · GitHub Actions</p>
+    <ul class="cv-b"><li>Cross-platform health-check tool: 17 checks routed to 10 decision-tree runbooks, with privacy-redacted reports in four formats.</li><li>Run on real Windows, Ubuntu and macOS machines in CI; 8 defects found and fixed (3 only visible on real machines); 152 tests pass.</li></ul>
     <h2>Education</h2>
-    <p><b style="color:var(--ink);font-weight:500">Computer Science</b><br>Université Paris-Saclay · 2020–2024</p>
+    <p><b style="color:var(--ink);font-weight:500">Computer Science</b><br>Université Paris-Saclay · 2015–2019</p>
     <h2>Languages</h2>
-    <p>French: Native</p>
+    <p>French: Native · English: Native</p>
     <h2>Availability</h2>
-    <p>Available Monday–Friday during US business hours, with occasional weekend flexibility.</p>
+    <p>Available</p>
   </article>
   <p class="cv-note" id="dl-note" hidden>Downloads are blocked inside this preview window. The PDF download works once the site is hosted.</p>
 </div>
@@ -448,8 +483,8 @@ details.more .scroll{padding:0 12px 10px}
 ------------------------------------------------------------------- */
 const PROFILE = {
   email: ["chrieoenga", "gmail.com"],   // kept split so the address isn't plain text in the page source
-  github: "",    // filled in automatically by the GitHub Pages workflow, or set by hand
-  linkedin: "",  // set the LINKEDIN_URL repository variable, or set by hand
+  github: "https://github.com/chrieoenga-ship-it",    // filled in automatically by the GitHub Pages workflow, or set by hand
+  linkedin: "https://www.linkedin.com/in/chrie-papi-875735452",  // set the LINKEDIN_URL repository variable, or set by hand
   qaRepo: ""     // filled in automatically by the GitHub Pages workflow
 };
 
