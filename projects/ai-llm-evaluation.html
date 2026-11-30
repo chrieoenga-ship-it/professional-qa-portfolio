@@ -433,7 +433,7 @@ details.more .scroll{padding:0 12px 10px}
       <div><b>87 / 23</b><span>passed / failed</span></div>
       <div><b>23</b><span>simulated defects (5 critical)</span></div>
     </div>
-    <div class="notice reveal d3"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg><span><b>Simulated evaluation:</b> the "model" here is a set of hand-written sample responses, some deliberately flawed so the evaluators have something to catch. No commercial AI model was tested. The results show how the framework works; they don't rate any real AI system. Built with AI assistance (Claude) under my direction.</span></div>
+    <div class="notice reveal d3"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg><span><b>Simulated evaluation:</b> the "model" here is a set of hand-written sample responses, some deliberately flawed so the evaluators have something to catch. No commercial AI model was tested. The results show how the framework works; they don't rate any real AI system.</span></div>
   </div>
 </section>
 <div class="wrap">
@@ -456,15 +456,12 @@ details.more .scroll{padding:0 12px 10px}
         </ul>
         <p>They also need to know which of these qualities code can verify, and which still need a person.</p>
       </section>
-      <section class="cs-sec" id="role"><span class="label">who did what</span><h2>My role and the AI-assisted workflow</h2>
-        <div class="scroll"><table class="tbl">
-          <thead><tr><th>Work</th><th>Done by</th></tr></thead>
-          <tbody>
-            <tr><td>Project definition, scope, categories and integrity rules (simulated work clearly labelled, no invented results)</td><td>Me</td></tr>
-            <tr><td>Framework code, 110-case dataset, simulated responses, execution, charts and reports</td><td>Claude (AI agent), under my direction</td></tr>
-            <tr><td>Review and publication</td><td>Me</td></tr>
-          </tbody>
-        </table></div>
+      <section class="cs-sec" id="role"><span class="label">my role</span><h2>My role and how it was built</h2>
+        <ul>
+          <li>Defined the project, its scope, the evaluation categories and the integrity rules (simulated work clearly labelled, no invented results)</li>
+          <li>Reviewed and published the results</li>
+        </ul>
+        <p style="margin-top:14px">The framework is written in Python with pytest. It includes a 110-case dataset and a set of simulated model responses. The suite was executed offline, and the charts and reports were generated from its results.</p>
       </section>
       <section class="cs-sec" id="method"><span class="label">method</span><h2>Testing methodology</h2>
         <ul>

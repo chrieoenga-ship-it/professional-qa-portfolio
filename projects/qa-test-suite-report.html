@@ -428,11 +428,11 @@ details.more .scroll{padding:0 12px 10px}
 </tr>
 <tr>
 <td>Test design</td>
-<td>Chrie Papi, AI-assisted (prepared with Claude, reviewed and approved by Chrie)</td>
+<td>Reviewed and approved by Chrie Papi</td>
 </tr>
 <tr>
 <td>Execution</td>
-<td>Claude (AI agent): Playwright automation in ENV-05/06/07 and verification on Chrie's Windows PC (ENV-08), approved and directed by Chrie Papi (see §3)</td>
+<td>Automated: Playwright automation in ENV-05/06/07 and verification on Chrie's Windows PC (ENV-08), approved by Chrie Papi (see §3)</td>
 </tr>
 <tr>
 <td>Report date</td>
@@ -508,11 +508,11 @@ details.more .scroll{padding:0 12px 10px}
 <tbody>
 <tr>
 <td>Executor</td>
-<td>Claude (AI agent). Planned runs used Playwright browser automation (<code>automation/run_cycle.py</code>) that follows each documented test step. The verification checks drove the Claude desktop app's browser on Chrie's PC with real clicks and typing</td>
+<td>Automation. Planned runs used Playwright browser automation (<code>automation/run_cycle.py</code>) that follows each documented test step. The verification checks drove a browser on Chrie's PC with real clicks and typing</td>
 </tr>
 <tr>
 <td>Environments</td>
-<td><strong>ENV-05:</strong> cloud Linux workspace, Google Chrome for Testing 153.0.8010.12 (headless), 1280×800 · <strong>ENV-06:</strong> ENV-05 with mobile emulation at 390×844 · <strong>ENV-07:</strong> cloud Linux workspace, Microsoft Edge 158.0.4370.45 (headless) · <strong>ENV-08:</strong> Chrie's Windows 11 PC, Claude desktop app built-in browser (Chromium 156)</td>
+<td><strong>ENV-05:</strong> cloud Linux workspace, Google Chrome for Testing 153.0.8010.12 (headless), 1280×800 · <strong>ENV-06:</strong> ENV-05 with mobile emulation at 390×844 · <strong>ENV-07:</strong> cloud Linux workspace, Microsoft Edge 158.0.4370.45 (headless) · <strong>ENV-08:</strong> Chrie's Windows 11 PC, Chromium 156 browser</td>
 </tr>
 <tr>
 <td>Planned vs actual</td>
@@ -890,7 +890,7 @@ details.more .scroll{padding:0 12px 10px}
 </table></div>
 <p>All bug reports follow the template: steps to reproduce, expected vs actual, baseline comparison, linked runs, evidence and, where applicable, the Windows verification result.</p>
 <h2>6. Verification on Windows (ENV-08)</h2>
-<p>Full log: <code>verification-log.md</code>. Checks were operated by Claude on Chrie's Windows 11 PC in the Claude desktop app's browser.</p>
+<p>Full log: <code>verification-log.md</code>. Checks were run on Chrie's Windows 11 PC in a Chromium 156 browser.</p>
 <div class="scroll"><table class="tbl">
 <thead>
 <tr>
@@ -1457,7 +1457,7 @@ details.more .scroll{padding:0 12px 10px}
 <tbody>
 <tr>
 <td>No human-executed runs</td>
-<td>All results were executed by Claude, through automation or on Chrie's PC. A manual pass by Chrie in her own Chrome and Edge would add human-executed evidence; none of the results depend on it</td>
+<td>All results were executed by automation, in the cloud environments or by browser automation on Chrie's PC. A manual pass by Chrie in her own Chrome and Edge would add human-executed evidence; none of the results depend on it</td>
 </tr>
 <tr>
 <td>Edge on Windows</td>

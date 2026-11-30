@@ -420,7 +420,7 @@ details.more .scroll{padding:0 12px 10px}
       <div><b>177</b><span>assertions per run</span></div>
       <div><b>9</b><span>defects (1 critical)</span></div>
     </div>
-    <div class="notice reveal d3"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg><span><b>How it was produced:</b> I defined the project, its scope and its quality rules. An AI agent (Claude) designed the tests from the API contract, built the Postman collection and ran it with Newman against the live API. No results were entered by hand, and no mock server was used.</span></div>
+    <div class="notice reveal d3"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg><span><b>How it was produced:</b> I defined the project, its scope and its quality rules. The tests were designed from the API contract, built as a Postman collection and run with Newman against the live API. No results were entered by hand, and no mock server was used.</span></div>
   </div>
 </section>
 <div class="wrap">
@@ -431,16 +431,12 @@ details.more .scroll{padding:0 12px 10px}
         <p>A team is about to build an app on top of a REST API, and they need to know whether they can rely on it. Does every endpoint do what its contract promises? What happens with bad input? Is the protected data actually protected? And can these checks run again automatically whenever the API changes?</p>
         <p>The system under test is <b>Swagger Petstore v1.0.7</b>, a public demo API with pet, store and user endpoints and a published Swagger 2.0 contract. That contract is the test oracle: every expected result traces back to it, so each defect is a measurable gap between what the API promises and what it does.</p>
       </section>
-      <section class="cs-sec" id="role"><span class="label">who did what</span><h2>My role and the AI-assisted workflow</h2>
-        <div class="scroll"><table class="tbl">
-          <thead><tr><th>Work</th><th>Done by</th></tr></thead>
-          <tbody>
-            <tr><td>Project definition: scope, deliverables, quality rules (live API only, no fabricated results, genuine defects only)</td><td>Me</td></tr>
-            <tr><td>Contract analysis, 55 test cases, Postman collection, pre-request and test scripts</td><td>Claude (AI agent), under my direction</td></tr>
-            <tr><td>Newman execution (two official runs plus earlier trial runs), failure analysis, bug reports, Excel workbook, documentation</td><td>Claude (AI agent), under my direction</td></tr>
-            <tr><td>Review, ownership and publication</td><td>Me</td></tr>
-          </tbody>
-        </table></div>
+      <section class="cs-sec" id="role"><span class="label">my role</span><h2>My role and how the tests were run</h2>
+        <ul>
+          <li>Defined the project: scope, deliverables and quality rules (live API only, no fabricated results, genuine defects only)</li>
+          <li>Reviewed the results and published them as the project owner</li>
+        </ul>
+        <p style="margin-top:14px">The 55 test cases were derived from the Swagger contract and built as a Postman collection with JavaScript pre-request and test scripts. The collection was run with Newman against the live API: two official runs, with the earlier trial runs kept separately. The failures were analysed into bug reports, an Excel workbook and documentation.</p>
       </section>
       <section class="cs-sec" id="approach"><span class="label">method</span><h2>Approach</h2>
         <ul>

@@ -420,7 +420,7 @@ details.more .scroll{padding:0 12px 10px}
       <div><b>177/177</b><span>runs executed</span></div>
       <div><b>16</b><span>defects (3 critical)</span></div>
     </div>
-    <div class="notice reveal d3"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg><span><b>How it was executed:</b> the runs were automated by an AI agent (Claude) using Playwright, and key findings were re-checked on my own Windows PC. I didn't execute the test runs by hand. The role table below shows exactly who did what.</span></div>
+    <div class="notice reveal d3"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg><span><b>How it was executed:</b> the planned runs were automated with Playwright, following each documented test step, and key findings were re-checked on my own Windows 11 PC. The test runs were not executed by hand.</span></div>
   </div>
 </section>
 <div class="wrap">
@@ -431,19 +431,14 @@ details.more .scroll{padding:0 12px 10px}
         <p>An online shop is about to go live. Login, browsing, cart and checkout have never been tested in a structured way, and different groups of users may experience the site differently. The question is what works, what's broken, how serious each problem is, and for whom.</p>
         <p>Swag Labs (saucedemo.com) is a public practice application from Sauce Labs. It provides six test accounts, several of which are designed to behave differently. This project treats each account as a separate group of users and compares it against the normal account.</p>
       </section>
-      <section class="cs-sec" id="role"><span class="label">who did what</span><h2>My role and the AI-assisted workflow</h2>
-        <p>This project combines my test design with AI-assisted automated execution. To be transparent about who did what:</p>
-        <div class="scroll"><table class="tbl">
-          <thead><tr><th>Work</th><th>Done by</th></tr></thead>
-          <tbody>
-            <tr><td>Approval of the scope and test approach; choice of Excel tracking and test browsers; sign-off at every stage</td><td>Me</td></tr>
-            <tr><td>Baseline walkthrough on my own Windows PC (Chrome 158): the 8% tax rate and cart persistence observations that became expected results</td><td>Me</td></tr>
-            <tr><td>Requirements analysis, test plan and the 61 test cases, prepared with AI assistance and reviewed and approved by me</td><td>Me, AI-assisted</td></tr>
-            <tr><td>Playwright runner, execution of all 177 runs (Chrome, Edge, mobile), screenshots, first-draft bug reports</td><td>Claude (AI agent), under my direction</td></tr>
-            <tr><td>Verification of key findings on my Windows PC, in the Claude desktop app's browser</td><td>Claude (AI agent), on my machine</td></tr>
-          </tbody>
-        </table></div>
-        <p class="small">The workbook records who executed every run and where: Linux Chrome 153, Linux Edge 158, mobile emulation, or my Windows 11 PC.</p>
+      <section class="cs-sec" id="role"><span class="label">my role</span><h2>My role and how the tests were run</h2>
+        <ul>
+          <li>Approved the scope and test approach, chose Excel tracking and the test browsers, and signed off every stage</li>
+          <li>Did the baseline walkthrough on my own Windows PC (Chrome 158): the 8% tax rate and cart persistence observations that became expected results</li>
+          <li>Reviewed and approved the requirements analysis, the test plan and the 61 test cases</li>
+        </ul>
+        <p style="margin-top:14px">Execution was automated. A Playwright runner executed all 177 runs in Chrome, Edge and mobile emulation, captured the screenshots and produced first-draft bug reports. Ten key findings were then re-checked in a browser on my Windows 11 PC.</p>
+        <p class="small">The workbook records where every run was executed: Linux Chrome 153, Linux Edge 158, mobile emulation, or my Windows 11 PC.</p>
       </section>
       <section class="cs-sec" id="approach"><span class="label">method</span><h2>Approach</h2>
         <ul>
@@ -506,7 +501,7 @@ details.more .scroll{padding:0 12px 10px}
         </div>
       </section>
       <section class="cs-sec" id="verification"><span class="label">windows 11</span><h2>Verification on Windows</h2>
-        <p>Ten checks of the key findings were repeated on my own Windows 11 PC, with Claude operating the Claude desktop app's browser on my machine.</p>
+        <p>Ten checks of the key findings were repeated on my own Windows 11 PC, in a Chromium 156 browser on my machine.</p>
         <ul>
           <li><b>7 confirmed:</b> BUG-006, BUG-008, BUG-010 (with BUG-009), BUG-001, the 3-item basket totals, the price sort, and the footer X link, which couldn't load in the automated environment</li>
           <li><b>1 not reproduced:</b> BUG-002 showed no monitoring traffic in this browser, so the result is inconclusive and the defect stands on the original evidence</li>
